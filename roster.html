@@ -262,7 +262,6 @@
     background: rgba(56, 189, 248, 0.2) !important;
   }
 
-  /* Discreet hidden-style triggers at bottom-left & bottom-right */
   .hidden-footer {
     max-width: 760px;
     margin: 24px auto 0 auto;
@@ -297,7 +296,6 @@
     font-weight: 700;
   }
 
-  /* Modal */
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -487,7 +485,6 @@
   <button type="button" class="btn-hidden-action" id="openUpdateBtn" aria-label="Update roster">update</button>
 </div>
 
-<!-- Hidden-access Update Modal -->
 <div class="modal-backdrop" id="updateModal">
   <div class="modal-card">
     <div class="modal-top">
@@ -524,19 +521,23 @@ Rules:
       <div class="msg-box" id="msgBox"></div>
     </div>
 
-    <div class="build-note">App Build: 2026-11-29 12:38 EST</div>
+    <div class="build-note">App Build: 2026-11-29 13:14 EST • Firebase Shared</div>
   </div>
 </div>
 
 <script>
 (function () {
-  const STORAGE_KEY = "daily_crew_roster_v1";
+  const FIREBASE_DB_URL = "https://roster-6e7bd-default-rtdb.firebaseio.com";
+  const DB_NODE_PATH = "/daily_crew_roster_v1.json";
+  const CACHE_KEY = "daily_crew_roster_v1_cache";
+
   const RESET_HOUR = 2; // Reset everything only at 02:00 AM
   const HOLD_RESET_MS = 1200; // Must hold for 1.2s before confirmation prompt
   const APPEND_WINDOW_MS = 10 * 60 * 1000; // Within 10 min: append; over 10 min: replace affected crews
 
   let state = {
     roster: null,
+    updatedAtTs: null,
     searchMode: null
   };
 
@@ -557,6 +558,10 @@ Rules:
   const applyBtn = document.getElementById("applyBtn");
   const clearTextBtn = document.getElementById("clearTextBtn");
   const msgBox = document.getElementById("msgBox");
+
+  function getDbEndpoint() {
+    return FIREBASE_DB_URL.replace(/\/+$/, "") + DB_NODE_PATH;
+  }
 
   function getRosterDayKey(dateObj) {
     const shifted = new Date(dateObj || new Date());
@@ -594,47 +599,113 @@ Rules:
     return `${m}/${d}/${y} ${hh}:${mins} ${ampm}`;
   }
 
-  function loadStoredPayload() {
+  function sanitizePayloadForActiveDay(rawPayload) {
     const activeDayKey = getRosterDayKey();
+    if (!rawPayload || typeof rawPayload !== "object") {
+      return { roster: null, updatedAtTs: null, expired: false };
+    }
+    if (rawPayload.dateKey && rawPayload.dateKey !== activeDayKey) {
+      return { roster: null, updatedAtTs: null, expired: true };
+    }
+    const dataObj = rawPayload.data || (Array.isArray(rawPayload.crewGroups) ? rawPayload : null);
+    if (!dataObj || !Array.isArray(dataObj.crewGroups)) {
+      return { roster: null, updatedAtTs: null, expired: false };
+    }
+    if (!dataObj.updatedAt) {
+      dataObj.updatedAt = formatNowDateTime();
+    }
+    const updatedAtTs = typeof rawPayload.updatedAtTs === "number" ? rawPayload.updatedAtTs : null;
+    return { roster: dataObj, updatedAtTs, expired: false };
+  }
+
+  function saveLocalCache(data, updatedAtTs) {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
+      const payload = {
+        dateKey: getRosterDayKey(),
+        updatedAtTs: updatedAtTs || null,
+        data: data
+      };
+      localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  function clearLocalCache() {
+    try {
+      localStorage.removeItem(CACHE_KEY);
+    } catch (_) {}
+  }
+
+  function loadLocalCache() {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return { roster: null, updatedAtTs: null };
       const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object") return null;
-      if (parsed.dateKey && parsed.dateKey !== activeDayKey) {
-        localStorage.removeItem(STORAGE_KEY);
-        return null;
+      const clean = sanitizePayloadForActiveDay(parsed);
+      if (clean.expired) {
+        clearLocalCache();
+        return { roster: null, updatedAtTs: null };
       }
-      const dataObj = parsed.data || (Array.isArray(parsed.crewGroups) ? parsed : null);
-      if (!dataObj || !Array.isArray(dataObj.crewGroups)) return null;
-      if (!dataObj.updatedAt) {
-        dataObj.updatedAt = formatNowDateTime();
-      }
-      const updatedTs = typeof parsed.updatedAtTs === "number" ? parsed.updatedAtTs : null;
-      return { data: dataObj, updatedAtTs: updatedTs };
+      return { roster: clean.roster, updatedAtTs: clean.updatedAtTs };
     } catch (_) {
-      return null;
+      return { roster: null, updatedAtTs: null };
     }
   }
 
-  function loadRosterFromStorage() {
-    const payload = loadStoredPayload();
-    return payload ? payload.data : null;
-  }
-
-  function saveRosterToStorage(data, updatedAtTs) {
+  async function writeSharedRoster(data, updatedAtTs) {
     const payload = {
       dateKey: getRosterDayKey(),
       updatedAtTs: updatedAtTs || Date.now(),
       data: data
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    saveLocalCache(data, payload.updatedAtTs);
+
+    const res = await fetch(getDbEndpoint(), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      throw new Error(`Firebase save failed (${res.status})`);
+    }
   }
 
-  function forceClearAllRosterData() {
-    localStorage.removeItem(STORAGE_KEY);
-    state.roster = null;
+  async function clearSharedRoster() {
+    clearLocalCache();
+    const res = await fetch(getDbEndpoint(), { method: "DELETE" });
+    if (!res.ok) {
+      throw new Error(`Firebase reset failed (${res.status})`);
+    }
+  }
+
+  async function syncLatestRoster() {
+    try {
+      const res = await fetch(getDbEndpoint(), { cache: "no-store" });
+      if (!res.ok) {
+        throw new Error(`Firebase read failed (${res.status})`);
+      }
+      const remoteRaw = await res.json();
+      const clean = sanitizePayloadForActiveDay(remoteRaw);
+      if (clean.expired) {
+        await clearSharedRoster();
+        state.roster = null;
+        state.updatedAtTs = null;
+      } else {
+        state.roster = clean.roster;
+        state.updatedAtTs = clean.updatedAtTs;
+        if (clean.roster) {
+          saveLocalCache(clean.roster, clean.updatedAtTs);
+        } else {
+          clearLocalCache();
+        }
+      }
+    } catch (_) {
+      const cached = loadLocalCache();
+      state.roster = cached.roster;
+      state.updatedAtTs = cached.updatedAtTs;
+    }
+
     renderRoster();
+    return { roster: state.roster, updatedAtTs: state.updatedAtTs };
   }
 
   function normalizeCrewName(rawCrew) {
@@ -839,7 +910,7 @@ Rules:
     holdResetBtn.classList.add("holding");
     holdResetBtn.textContent = "hold reset...";
 
-    holdTimer = setTimeout(() => {
+    holdTimer = setTimeout(async () => {
       holdTriggered = true;
       resetHoldButtonVisual();
 
@@ -847,11 +918,18 @@ Rules:
         "Are you sure you want to reset and clear all stored roster data?"
       );
       if (confirmed) {
-        forceClearAllRosterData();
-        holdResetBtn.textContent = "reset done";
-        setTimeout(() => {
-          holdResetBtn.textContent = "reset";
-        }, 1200);
+        try {
+          await clearSharedRoster();
+          state.roster = null;
+          state.updatedAtTs = null;
+          renderRoster();
+          holdResetBtn.textContent = "reset done";
+          setTimeout(() => {
+            holdResetBtn.textContent = "reset";
+          }, 1200);
+        } catch (err) {
+          window.alert(err.message || "Failed to reset shared roster.");
+        }
       }
     }, HOLD_RESET_MS);
   }
@@ -1044,7 +1122,7 @@ Rules:
     };
   }
 
-  applyBtn.addEventListener("click", () => {
+  applyBtn.addEventListener("click", async () => {
     msgBox.className = "msg-box";
     const cleaned = extractJsonText(jsonInput.value);
     if (!cleaned) {
@@ -1057,9 +1135,9 @@ Rules:
       const { preparedDate, incomingGroups } = parseIncomingCrews(parsed);
 
       const nowTs = Date.now();
-      const stored = loadStoredPayload();
-      const currentDayRoster = stored ? stored.data : null;
-      const lastUpdatedTs = stored ? stored.updatedAtTs : null;
+      const latest = await syncLatestRoster();
+      const currentDayRoster = latest.roster;
+      const lastUpdatedTs = latest.updatedAtTs;
 
       const { mode, roster: merged } = mergeWithExistingRoster(
         currentDayRoster,
@@ -1069,8 +1147,9 @@ Rules:
         incomingGroups
       );
 
+      await writeSharedRoster(merged, nowTs);
       state.roster = merged;
-      saveRosterToStorage(merged, nowTs);
+      state.updatedAtTs = nowTs;
       renderRoster();
 
       jsonInput.value = "";
@@ -1091,18 +1170,15 @@ Rules:
   });
 
   function initApp() {
-    state.roster = loadRosterFromStorage();
-    renderRoster();
+    syncLatestRoster();
 
     setInterval(() => {
-      state.roster = loadRosterFromStorage();
-      renderRoster();
+      syncLatestRoster();
     }, 30000);
 
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
-        state.roster = loadRosterFromStorage();
-        renderRoster();
+        syncLatestRoster();
       }
     });
   }
