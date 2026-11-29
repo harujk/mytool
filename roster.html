@@ -16,9 +16,13 @@
     --accent-btn: #0284c7;
     --danger-bg: rgba(239, 68, 68, 0.16);
     --danger-border: #ef4444;
+    --danger-text: #fca5a5;
     --warn-bg: rgba(245, 158, 11, 0.16);
     --warn-border: #f59e0b;
     --warn-text: #fcd34d;
+    --ok-bg: rgba(34, 197, 94, 0.16);
+    --ok-border: #22c55e;
+    --ok-text: #86efac;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -248,6 +252,180 @@
     outline: 2px solid var(--accent);
     background: rgba(56, 189, 248, 0.2) !important;
   }
+
+  /* Discreet hidden-style trigger at bottom-right */
+  .hidden-footer {
+    max-width: 760px;
+    margin: 24px auto 0 auto;
+    padding: 0 14px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-hidden-update {
+    background: transparent;
+    color: #334155;
+    font-size: 10px;
+    font-weight: 400;
+    padding: 4px 6px;
+    opacity: 0.55;
+  }
+
+  .btn-hidden-update:hover,
+  .btn-hidden-update:focus {
+    opacity: 1;
+    color: var(--muted);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(2, 6, 23, 0.85);
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 560px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+
+  .modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .modal-top h2 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .section-box {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .section-box h3 {
+    margin: 0 0 6px 0;
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  .steps {
+    margin: 0 0 10px 0;
+    padding-left: 18px;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+
+  .steps li { margin-bottom: 4px; }
+
+  .prompt-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 11px;
+    color: #cbd5e1;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 8px;
+    max-height: 110px;
+    overflow-y: auto;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 190px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    resize: vertical;
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .btn-copy {
+    width: 100%;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+
+  .btn-apply {
+    background: var(--accent-btn);
+    color: #fff;
+    padding: 11px 12px;
+    font-size: 13px;
+  }
+
+  .btn-clear {
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 11px 12px;
+    font-size: 13px;
+  }
+
+  .msg-box {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .msg-box.err {
+    display: block;
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: var(--danger-text);
+  }
+
+  .msg-box.ok {
+    display: block;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    color: var(--ok-text);
+  }
+
+  .build-note {
+    margin-top: 10px;
+    font-size: 10px;
+    color: #64748b;
+    text-align: right;
+  }
 </style>
 </head>
 <body>
@@ -279,6 +457,50 @@
 
 <main id="rosterContainer"></main>
 
+<div class="hidden-footer">
+  <button type="button" class="btn-hidden-update" id="openUpdateBtn" aria-label="Update roster">update</button>
+</div>
+
+<!-- Hidden-access Update Modal -->
+<div class="modal-backdrop" id="updateModal">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h2>Roster Update</h2>
+      <button class="btn-ghost" id="closeModalBtn">Close</button>
+    </div>
+
+    <div class="section-box">
+      <h3>1. Copy AI Prompt</h3>
+      <ol class="steps">
+        <li>Copy the prompt below and upload all of today's roster photos into Gemini or another AI.</li>
+        <li>Copy the JSON output from the AI and paste it below.</li>
+      </ol>
+      <div class="prompt-box" id="promptText">Extract the crew roster from these photos and output ONLY a valid JSON object with this exact structure:
+{"preparedDate":"MM/DD/YYYY","crewGroups":[{"crew":"CLEAN_CR01","members":[{"time":"21:00-05:00","empId":"215462","name":"ANDRES, PATRICK","isLead":true}]}]}
+Rules:
+- Merge @LCSCA lead sections into their base crew (e.g., CLEAN_CR24@LCSCA -> CLEAN_CR24) and set "isLead": true for lead rows.
+- Keep multiple shifts for the same employee as separate entries.
+- Ignore QUALIFICATIONS and REMARKS columns.
+- Output JSON only, no extra commentary.</div>
+      <button type="button" class="btn-copy" id="copyPromptBtn">Copy AI Prompt</button>
+    </div>
+
+    <div class="section-box">
+      <h3>2. Paste Roster JSON Text</h3>
+      <textarea id="jsonInput" placeholder='{"preparedDate":"11/28/2026","crewGroups":[{"crew":"CLEAN_CR01","members":[{"time":"21:00-05:00","empId":"215462","name":"ANDRES, PATRICK","isLead":true}]}]}'></textarea>
+
+      <div class="btn-row">
+        <button type="button" class="btn-apply" id="applyBtn">Apply Roster Update</button>
+        <button type="button" class="btn-clear" id="clearTextBtn">Clear Box</button>
+      </div>
+
+      <div class="msg-box" id="msgBox"></div>
+    </div>
+
+    <div class="build-note">App Build: 2026-11-28 21:58 EST</div>
+  </div>
+</div>
+
 <script>
 (function () {
   const STORAGE_KEY = "daily_crew_roster_v1";
@@ -294,12 +516,83 @@
   const searchInput = document.getElementById("searchInput");
   const searchHint = document.getElementById("searchHint");
 
+  const updateModal = document.getElementById("updateModal");
+  const openUpdateBtn = document.getElementById("openUpdateBtn");
+  const closeModalBtn = document.getElementById("closeModalBtn");
+  const promptText = document.getElementById("promptText");
+  const copyPromptBtn = document.getElementById("copyPromptBtn");
+  const jsonInput = document.getElementById("jsonInput");
+  const applyBtn = document.getElementById("applyBtn");
+  const clearTextBtn = document.getElementById("clearTextBtn");
+  const msgBox = document.getElementById("msgBox");
+
   function getTodayKey() {
     const now = new Date();
     const y = now.getFullYear();
     const m = String(now.getMonth() + 1).padStart(2, "0");
     const d = String(now.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`; }  function loadRosterFromStorage() { const todayKey = getTodayKey(); try { const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return null; const parsed = JSON.parse(raw); if (parsed.dateKey !== todayKey) { localStorage.removeItem(STORAGE_KEY); return null; } return parsed.data; } catch (_) { return null; } }  function sortCrewGroups(groups) { return [...groups].sort((a, b) => { const aClean = /^CLEAN_CR(\d+)/i.exec(a.crew); const bClean = /^CLEAN_CR(\d+)/i.exec(b.crew); if (aClean && bClean) { return parseInt(aClean[1], 10) - parseInt(bClean[1], 10); } if (aClean) return -1; if (bClean) return 1; return a.crew.localeCompare(b.crew); }); }  function normalizeCrewMembers(members) { return [...members].sort((a, b) => { if (a.isLead === b.isLead) return 0; return a.isLead ? -1 : 1; }); }  function renderRoster() { const todayKey = getTodayKey(); if (!state.roster \vert{}\vert{} !Array.isArray(state.roster.crewGroups) \vert{}\vert{} state.roster.crewGroups.length === 0) { rosterMeta.textContent = `${todayKey} • Empty`;
+    return `${y}-${m}-${d}`;
+  }
+
+  function formatTodayMMDDYYYY() {
+    const now = new Date();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    const y = now.getFullYear();
+    return `${m}/${d}/${y}`;
+  }
+
+  function loadRosterFromStorage() {
+    const todayKey = getTodayKey();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return null;
+      if (parsed.dateKey && parsed.dateKey !== todayKey) {
+        localStorage.removeItem(STORAGE_KEY);
+        return null;
+      }
+      const dataObj = parsed.data || (Array.isArray(parsed.crewGroups) ? parsed : null);
+      if (!dataObj || !Array.isArray(dataObj.crewGroups)) return null;
+      return dataObj;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveRosterToStorage(data) {
+    const payload = {
+      dateKey: getTodayKey(),
+      data: data
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  }
+
+  function sortCrewGroups(groups) {
+    return [...groups].sort((a, b) => {
+      const aClean = /^CLEAN_CR(\d+)/i.exec(a.crew || "");
+      const bClean = /^CLEAN_CR(\d+)/i.exec(b.crew || "");
+      if (aClean && bClean) {
+        return parseInt(aClean[1], 10) - parseInt(bClean[1], 10);
+      }
+      if (aClean) return -1;
+      if (bClean) return 1;
+      return String(a.crew || "").localeCompare(String(b.crew || ""));
+    });
+  }
+
+  function normalizeCrewMembers(members) {
+    return [...members].sort((a, b) => {
+      if (Boolean(a.isLead) === Boolean(b.isLead)) return 0;
+      return a.isLead ? -1 : 1;
+    });
+  }
+
+  function renderRoster() {
+    const todayKey = getTodayKey();
+    if (!state.roster || !Array.isArray(state.roster.crewGroups) || state.roster.crewGroups.length === 0) {
+      rosterMeta.textContent = `${todayKey} • Empty`;
       rosterContainer.innerHTML = `
         <div class="empty-state">
           <h2>No Roster Posted Yet</h2>
@@ -311,7 +604,7 @@
 
     const sortedGroups = sortCrewGroups(state.roster.crewGroups).map(g => ({
       ...g,
-      members: normalizeCrewMembers(g.members || [])
+      members: normalizeCrewMembers(Array.isArray(g.members) ? g.members : [])
     }));
 
     rosterMeta.textContent = `${todayKey} • Prepared ${state.roster.preparedDate || todayKey}`;
@@ -428,23 +721,133 @@
     }
   });
 
+  /* Hidden-style update trigger & modal */
+  function showMsg(type, text) {
+    msgBox.className = `msg-box ${type}`;
+    msgBox.textContent = text;
+  }
+
+  openUpdateBtn.addEventListener("click", () => {
+    msgBox.className = "msg-box";
+    updateModal.classList.add("open");
+  });
+
+  closeModalBtn.addEventListener("click", () => {
+    updateModal.classList.remove("open");
+  });
+
+  copyPromptBtn.addEventListener("click", async () => {
+    const text = promptText.textContent || "";
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+      }
+      showMsg("ok", "Prompt copied.");
+    } catch (_) {
+      showMsg("err", "Could not copy automatically. Copy the prompt text manually.");
+    }
+  });
+
+  function extractJsonText(rawText) {
+    let cleaned = String(rawText || "").trim();
+    cleaned = cleaned.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    return cleaned;
+  }
+
+  function normalizeRosterPayload(parsed) {
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.crewGroups)) {
+      throw new Error("Invalid format: JSON must contain a 'crewGroups' array.");
+    }
+
+    const crewMap = new Map();
+
+    for (const g of parsed.crewGroups) {
+      const rawCrew = String(g.crew || "").trim().toUpperCase();
+      if (!rawCrew) continue;
+      const baseCrew = rawCrew.replace(/@LCSCA$/i, "");
+      const headerIsLead = rawCrew.includes("@LCSCA") || rawCrew.includes("_CSCA");
+
+      if (!crewMap.has(baseCrew)) {
+        crewMap.set(baseCrew, { crew: baseCrew, members: [] });
+      }
+      const target = crewMap.get(baseCrew);
+
+      const members = Array.isArray(g.members) ? g.members : [];
+      for (const m of members) {
+        const time = String(m.time || "").trim();
+        const empId = String(m.empId || "").replace(/\D/g, "").trim();
+        const name = String(m.name || "").trim().toUpperCase();
+        const isLead = Boolean(m.isLead || headerIsLead);
+
+        if (!empId || !name) continue;
+
+        const existing = target.members.find(x => x.empId === empId && x.time === time);
+        if (!existing) {
+          target.members.push({
+            time: time || "--:--",
+            empId,
+            name,
+            isLead
+          });
+        } else if (isLead) {
+          existing.isLead = true;
+        }
+      }
+    }
+
+    const groups = Array.from(crewMap.values()).filter(g => g.members.length > 0);
+    if (groups.length === 0) {
+      throw new Error("No valid crew members found in the pasted JSON.");
+    }
+
+    return {
+      preparedDate: String(parsed.preparedDate || formatTodayMMDDYYYY()).trim(),
+      crewGroups: groups
+    };
+  }
+
+  applyBtn.addEventListener("click", () => {
+    msgBox.className = "msg-box";
+    const cleaned = extractJsonText(jsonInput.value);
+    if (!cleaned) {
+      showMsg("err", "Please paste JSON roster text first.");
+      return;
+    }
+
+    try {
+      const parsed = JSON.parse(cleaned);
+      const normalized = normalizeRosterPayload(parsed);
+      state.roster = normalized;
+      saveRosterToStorage(normalized);
+      renderRoster();
+
+      const totalStaff = normalized.crewGroups.reduce((acc, g) => acc + g.members.length, 0);
+      showMsg("ok", `Updated ${normalized.crewGroups.length} crews (${totalStaff} entries).`);
+    } catch (err) {
+      showMsg("err", err.message || "Could not parse JSON. Check the pasted text and try again.");
+    }
+  });
+
+  clearTextBtn.addEventListener("click", () => {
+    jsonInput.value = "";
+    msgBox.className = "msg-box";
+    jsonInput.focus();
+  });
+
   function initApp() {
     state.roster = loadRosterFromStorage();
     renderRoster();
 
     setInterval(() => {
-      const currentKey = getTodayKey();
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          if (parsed.dateKey !== currentKey) {
-            localStorage.removeItem(STORAGE_KEY);
-            state.roster = null;
-            renderRoster();
-          }
-        } catch (_) {}
-      }
+      state.roster = loadRosterFromStorage();
+      renderRoster();
     }, 30000);
 
     document.addEventListener("visibilitychange", () => {
