@@ -21,8 +21,6 @@
     --warn-bg: rgba(245, 158, 11, 0.16);
     --warn-border: #f59e0b;
     --warn-text: #fcd34d;
-    --ok-bg: rgba(34, 197, 94, 0.16);
-    --ok-text: #86efac;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -60,6 +58,12 @@
   .brand .meta {
     font-size: 11px;
     color: var(--muted);
+  }
+
+  .brand .app-ver {
+    font-size: 10px;
+    color: #64748b;
+    margin-top: 1px;
   }
 
   .header-actions {
@@ -106,7 +110,7 @@
 
   .search-bar {
     position: sticky;
-    top: 53px;
+    top: 65px;
     z-index: 25;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
@@ -422,6 +426,7 @@
   <div class="brand">
     <h1>Daily Crew Roster</h1>
     <div class="meta" id="rosterMeta">Empty • Resets daily</div>
+    <div class="app-ver" id="appVersionInfo">Last Updated: 2026-11-28 21:00 EST</div>
   </div>
   <div class="header-actions">
     <button class="btn-update" id="openUpdateBtn">Update</button>
@@ -459,7 +464,7 @@
     <div class="photo-tips">
       <strong>Photo Tips Before You Upload:</strong>
       <ul>
-        <li>Select photos <strong>in order</strong> (first sheet to last sheet)—app processes them in the exact upload order even if the bottom page number is slightly cropped.</li>
+        <li>Select photos <strong>in order</strong> (first sheet to last sheet)—if bottom page numbers are visible, out-of-order pages will also auto-sort; if cropped, upload order is used.</li>
         <li>Make sure no sheets are skipped in between and capture the <strong>main roster lines</strong> clearly.</li>
         <li>Hold steady, keep the sheet <strong>level/straight</strong>, and avoid glare or shadows.</li>
       </ul>
@@ -467,7 +472,7 @@
 
     <div class="file-picker-box">
       <input type="file" id="photoInput" accept="image/*" multiple />
-      <div class="search-hint">Select roster photos in order from your iPhone Photos library.</div>
+      <div class="search-hint">Select roster photos from your iPhone Photos library.</div>
     </div>
 
     <div class="preview-grid" id="previewGrid"></div>
@@ -660,7 +665,7 @@
       rosterContainer.innerHTML = `
         <div class="empty-state">
           <h2>No Roster Uploaded Yet</h2>
-          <p>Tap <strong>Update</strong> at the top right to upload today's printed roster photos in order.</p>
+          <p>Tap <strong>Update</strong> at the top right to upload today's printed roster photos.</p>
           <button class="btn-update" id="emptyUpdateBtn">Update Roster</button>
         </div>
       `;
@@ -982,24 +987,31 @@
       }
 
       await worker.terminate();
-      setProgress("Checking roster entries and dates...");
+      setProgress("Sorting and merging roster entries...");
 
-      /* Date check only when a date is clearly readable in the footer */
       for (const p of parsedPages) {
         if (p.preparedDate && p.preparedDate !== todayStr) {
           throw new Error(`Photo #${p.orderIndex} (${p.fileName}): Roster date is ${p.preparedDate}, which does not match today (${todayStr}).`);
         }
       }
 
-      /* Ensure each photo has some readable crew data */
       const totalCrewEntries = parsedPages.reduce((sum, p) => sum + p.crewGroups.length, 0);
       if (totalCrewEntries === 0) {
         throw new Error("Could not read any roster crew lines. Please retake with better lighting and focus.");
       }
 
-      /* Merge in exact uploaded order */
+      /* Auto-sort by detected pageNum when available; fallback to upload order */
+      const orderedPages = [...parsedPages].sort((a, b) => {
+        if (a.pageNum != null && b.pageNum != null) {
+          return a.pageNum - b.pageNum;
+        }
+        if (a.pageNum != null) return -1;
+        if (b.pageNum != null) return 1;
+        return a.orderIndex - b.orderIndex;
+      });
+
       const mergedMap = new Map();
-      for (const p of parsedPages) {
+      for (const p of orderedPages) {
         for (const g of p.crewGroups) {
           if (!mergedMap.has(g.crew)) {
             mergedMap.set(g.crew, { crew: g.crew, members: [] });
@@ -1012,7 +1024,7 @@
         }
       }
 
-      const detectedDate = parsedPages.find(p => p.preparedDate)?.preparedDate || todayStr;
+      const detectedDate = orderedPages.find(p => p.preparedDate)?.preparedDate || todayStr;
       const finalRoster = {
         preparedDate: detectedDate,
         crewGroups: Array.from(mergedMap.values())
@@ -1059,7 +1071,6 @@
     renderRoster();
   });
 
-  /* Daily reset check */
   function initApp() {
     state.roster = loadRosterFromStorage();
     renderRoster();
