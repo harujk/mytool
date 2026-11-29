@@ -139,7 +139,8 @@
     gap: 8px;
   }
 
-  .search-input {
+  .search-input,
+  .search-select {
     flex: 1;
     background: var(--bg);
     color: var(--text);
@@ -465,13 +466,14 @@
 </div>
 
 <div class="search-bar">
-  <button class="search-btn" data-mode="crew" id="btnSearchCrew">Crew #</button>
+  <button class="search-btn" data-mode="crew" id="btnSearchCrew">Crew</button>
   <button class="search-btn" data-mode="emp" id="btnSearchEmp">Emp #</button>
   <button class="search-btn" data-mode="name" id="btnSearchName">Name</button>
 </div>
 
 <div class="search-panel" id="searchPanel">
   <div class="search-row">
+    <select class="search-select" id="crewSelect" style="display:none;"></select>
     <input type="text" class="search-input" id="searchInput" placeholder="" autocomplete="off" />
     <button class="btn-ghost" id="searchClearBtn">Clear</button>
   </div>
@@ -522,7 +524,7 @@ Rules:
       <div class="msg-box" id="msgBox"></div>
     </div>
 
-    <div class="build-note">App Build: 2026-11-29 12:30 EST</div>
+    <div class="build-note">App Build: 2026-11-29 12:38 EST</div>
   </div>
 </div>
 
@@ -541,6 +543,7 @@ Rules:
   const rosterContainer = document.getElementById("rosterContainer");
   const rosterMeta = document.getElementById("rosterMeta");
   const searchPanel = document.getElementById("searchPanel");
+  const crewSelect = document.getElementById("crewSelect");
   const searchInput = document.getElementById("searchInput");
   const searchHint = document.getElementById("searchHint");
 
@@ -662,8 +665,24 @@ Rules:
     });
   }
 
+  function syncCrewDropdown(sortedGroups) {
+    const prevValue = crewSelect.value;
+    if (!Array.isArray(sortedGroups) || sortedGroups.length === 0) {
+      crewSelect.innerHTML = `<option value="">No crews available</option>`;
+      return;
+    }
+    crewSelect.innerHTML = [
+      `<option value="">Select a crew...</option>`,
+      ...sortedGroups.map(g => `<option value="${escapeAttr(g.crew)}">${escapeHtml(g.crew)} (${g.members.length})</option>`)
+    ].join("");
+    if (prevValue && sortedGroups.some(g => g.crew === prevValue)) {
+      crewSelect.value = prevValue;
+    }
+  }
+
   function renderRoster() {
     if (!state.roster || !Array.isArray(state.roster.crewGroups) || state.roster.crewGroups.length === 0) {
+      syncCrewDropdown([]);
       rosterMeta.textContent = `Empty • Resets at 02:00`;
       rosterContainer.innerHTML = `
         <div class="empty-state">
@@ -678,6 +697,7 @@ Rules:
       ...g,
       members: normalizeCrewMembers(Array.isArray(g.members) ? g.members : [])
     }));
+    syncCrewDropdown(sortedGroups);
 
     const updText = state.roster.updatedAt || formatNowDateTime();
     rosterMeta.textContent = `Updated: ${updText}`;
@@ -722,6 +742,14 @@ Rules:
     return escapeHtml(str).replace(/'/g, "&#39;");
   }
 
+  function focusElement(targetEl) {
+    if (!targetEl) return;
+    targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    document.querySelectorAll(".highlight-pulse").forEach(el => el.classList.remove("highlight-pulse"));
+    targetEl.classList.add("highlight-pulse");
+    setTimeout(() => targetEl.classList.remove("highlight-pulse"), 1400);
+  }
+
   document.querySelectorAll(".search-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const mode = btn.getAttribute("data-mode");
@@ -735,50 +763,57 @@ Rules:
       document.querySelectorAll(".search-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       searchPanel.classList.add("open");
-      searchInput.value = "";
-      searchInput.focus();
 
       if (mode === "crew") {
-        searchInput.inputMode = "numeric";
-        searchInput.placeholder = "Enter Crew # (e.g. 01, 18, CR04)";
-        searchHint.textContent = "Jumps to the matching crew section.";
-      } else if (mode === "emp") {
-        searchInput.inputMode = "numeric";
-        searchInput.placeholder = "Enter 6-digit Employee #";
-        searchHint.textContent = "Jumps to the matching employee row.";
+        crewSelect.style.display = "block";
+        searchInput.style.display = "none";
+        crewSelect.value = "";
+        crewSelect.focus();
+        searchHint.textContent = "Pick a crew from the dropdown to jump straight to it.";
       } else {
-        searchInput.inputMode = "text";
-        searchInput.placeholder = "Enter last or first name";
-        searchHint.textContent = "Jumps to the first matching employee name.";
+        crewSelect.style.display = "none";
+        searchInput.style.display = "block";
+        searchInput.value = "";
+        searchInput.focus();
+
+        if (mode === "emp") {
+          searchInput.inputMode = "numeric";
+          searchInput.placeholder = "Enter 6-digit Employee #";
+          searchHint.textContent = "Jumps to the matching employee row.";
+        } else {
+          searchInput.inputMode = "text";
+          searchInput.placeholder = "Enter last or first name";
+          searchHint.textContent = "Jumps to the first matching employee name.";
+        }
       }
     });
   });
 
+  crewSelect.addEventListener("change", () => {
+    const selectedCrew = crewSelect.value;
+    if (!selectedCrew) return;
+    const card = Array.from(document.querySelectorAll(".crew-card")).find(
+      c => c.getAttribute("data-crew") === selectedCrew
+    );
+    focusElement(card);
+  });
+
   document.getElementById("searchClearBtn").addEventListener("click", () => {
-    searchInput.value = "";
-    searchInput.focus();
+    if (state.searchMode === "crew") {
+      crewSelect.value = "";
+      crewSelect.focus();
+    } else {
+      searchInput.value = "";
+      searchInput.focus();
+    }
   });
 
   searchInput.addEventListener("input", () => {
     const q = searchInput.value.trim().toLowerCase();
-    if (!q || !state.searchMode) return;
+    if (!q || !state.searchMode || state.searchMode === "crew") return;
 
     let targetEl = null;
-
-    if (state.searchMode === "crew") {
-      const digitsOnly = q.replace(/[^0-9]/g, "");
-      const cards = Array.from(document.querySelectorAll(".crew-card"));
-      targetEl = cards.find(card => {
-        const crewName = (card.getAttribute("data-crew") || "").toLowerCase();
-        if (crewName.includes(q)) return true;
-        if (digitsOnly) {
-          const padded = digitsOnly.padStart(2, "0");
-          const match = crewName.match(/(\d+)/);
-          return match && (match[1] === digitsOnly || match[1] === padded);
-        }
-        return false;
-      });
-    } else if (state.searchMode === "emp") {
+    if (state.searchMode === "emp") {
       const rows = Array.from(document.querySelectorAll(".member-row"));
       targetEl = rows.find(row => (row.getAttribute("data-emp") || "").toLowerCase().startsWith(q));
     } else if (state.searchMode === "name") {
@@ -786,12 +821,7 @@ Rules:
       targetEl = rows.find(row => (row.getAttribute("data-name") || "").toLowerCase().includes(q));
     }
 
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      document.querySelectorAll(".highlight-pulse").forEach(el => el.classList.remove("highlight-pulse"));
-      targetEl.classList.add("highlight-pulse");
-      setTimeout(() => targetEl.classList.remove("highlight-pulse"), 1400);
-    }
+    focusElement(targetEl);
   });
 
   /* Hold-to-reset + confirmation prompt at bottom-left */
@@ -986,7 +1016,6 @@ Rules:
 
     for (const g of incomingGroups) {
       if (within10Min && mergedMap.has(g.crew)) {
-        // Within 10 minutes: append incoming members without wiping existing ones
         const combined = [...mergedMap.get(g.crew).members];
         for (const m of g.members) {
           appendMemberUnique(combined, m);
@@ -996,7 +1025,6 @@ Rules:
           members: combined
         });
       } else {
-        // Over 10 minutes (or first update for this crew): reset affected crew & overwrite
         mergedMap.set(g.crew, {
           crew: g.crew,
           members: [...g.members]
