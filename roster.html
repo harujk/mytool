@@ -426,7 +426,7 @@
   <div class="brand">
     <h1>Daily Crew Roster</h1>
     <div class="meta" id="rosterMeta">Empty • Resets daily</div>
-    <div class="app-ver" id="appVersionInfo">Last Updated: 2026-11-28 21:00 EST</div>
+    <div class="app-ver" id="appVersionInfo">Last Updated: 2026-11-28 21:05 EST</div>
   </div>
   <div class="header-actions">
     <button class="btn-update" id="openUpdateBtn">Update</button>
@@ -464,7 +464,7 @@
     <div class="photo-tips">
       <strong>Photo Tips Before You Upload:</strong>
       <ul>
-        <li>Select photos <strong>in order</strong> (first sheet to last sheet)—if bottom page numbers are visible, out-of-order pages will also auto-sort; if cropped, upload order is used.</li>
+        <li>Select photos <strong>in order</strong> (first sheet to last sheet)—uploaded order is used automatically.</li>
         <li>Make sure no sheets are skipped in between and capture the <strong>main roster lines</strong> clearly.</li>
         <li>Hold steady, keep the sheet <strong>level/straight</strong>, and avoid glare or shadows.</li>
       </ul>
@@ -679,7 +679,7 @@
       members: normalizeCrewMembers(g.members || [])
     }));
 
-    rosterMeta.textContent = `${todayKey} • Prepared ${state.roster.preparedDate || todayKey}`;
+    rosterMeta.textContent = `${todayKey} • Updated ${state.roster.preparedDate || todayKey}`;
 
     rosterContainer.innerHTML = sortedGroups.map(group => {
       const safeCrew = escapeAttr(group.crew);
@@ -885,14 +885,7 @@
       .replace(/B/g, "8");
   }
 
-  function parseRosterText(leftText, footerText) {
-    const pageMatch = /PAGE\s*(\d+)\s*OF\s*(\d+)/i.exec(footerText);
-    const prepMatch = /Prepared\s+on\s+(\d{1,2}\/\d{1,2}\/\d{4})/i.exec(footerText);
-
-    const pageNum = pageMatch ? parseInt(pageMatch[1], 10) : null;
-    const totalPages = pageMatch ? parseInt(pageMatch[2], 10) : null;
-    const preparedDate = prepMatch ? prepMatch[1] : null;
-
+  function parseRosterText(leftText) {
     const lines = leftText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     const crewMap = new Map();
     let currentCrew = null;
@@ -946,9 +939,6 @@
     }
 
     return {
-      pageNum,
-      totalPages,
-      preparedDate,
       crewGroups: Array.from(crewMap.values())
     };
   }
@@ -970,15 +960,10 @@
         setProgress(`Scanning photo ${i + 1} of ${selectedFiles.length} (${file.name})...`);
         const img = await fileToImage(file);
 
-        const leftCanvas = cropToCanvas(img, 0.0, 0.12, 0.56, 0.84, 1200);
-        const footerCanvas = cropToCanvas(img, 0.0, 0.88, 1.0, 0.12, 1200);
+        const leftCanvas = cropToCanvas(img, 0.0, 0.12, 0.56, 0.86, 1200);
+        const leftRes = await worker.recognize(leftCanvas);
 
-        const [leftRes, footerRes] = await Promise.all([
-          worker.recognize(leftCanvas),
-          worker.recognize(footerCanvas)
-        ]);
-
-        const pageData = parseRosterText(leftRes.data.text || "", footerRes.data.text || "");
+        const pageData = parseRosterText(leftRes.data.text || "");
         parsedPages.push({
           orderIndex: i + 1,
           fileName: file.name,
@@ -987,31 +972,15 @@
       }
 
       await worker.terminate();
-      setProgress("Sorting and merging roster entries...");
-
-      for (const p of parsedPages) {
-        if (p.preparedDate && p.preparedDate !== todayStr) {
-          throw new Error(`Photo #${p.orderIndex} (${p.fileName}): Roster date is ${p.preparedDate}, which does not match today (${todayStr}).`);
-        }
-      }
+      setProgress("Merging roster entries...");
 
       const totalCrewEntries = parsedPages.reduce((sum, p) => sum + p.crewGroups.length, 0);
       if (totalCrewEntries === 0) {
         throw new Error("Could not read any roster crew lines. Please retake with better lighting and focus.");
       }
 
-      /* Auto-sort by detected pageNum when available; fallback to upload order */
-      const orderedPages = [...parsedPages].sort((a, b) => {
-        if (a.pageNum != null && b.pageNum != null) {
-          return a.pageNum - b.pageNum;
-        }
-        if (a.pageNum != null) return -1;
-        if (b.pageNum != null) return 1;
-        return a.orderIndex - b.orderIndex;
-      });
-
       const mergedMap = new Map();
-      for (const p of orderedPages) {
+      for (const p of parsedPages) {
         for (const g of p.crewGroups) {
           if (!mergedMap.has(g.crew)) {
             mergedMap.set(g.crew, { crew: g.crew, members: [] });
@@ -1024,9 +993,8 @@
         }
       }
 
-      const detectedDate = orderedPages.find(p => p.preparedDate)?.preparedDate || todayStr;
       const finalRoster = {
-        preparedDate: detectedDate,
+        preparedDate: todayStr,
         crewGroups: Array.from(mergedMap.values())
       };
 
