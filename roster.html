@@ -70,7 +70,7 @@
     border-radius: 8px;
     cursor: pointer;
     font-weight: 600;
-    transition: opacity 0.15s ease, transform 0.1s ease;
+    transition: opacity 0.15s ease, transform 0.1s ease, color 0.15s ease;
   }
 
   button:active { transform: scale(0.98); }
@@ -261,30 +261,39 @@
     background: rgba(56, 189, 248, 0.2) !important;
   }
 
-  /* Discreet hidden-style trigger at bottom-right */
+  /* Discreet hidden-style triggers at bottom-left & bottom-right */
   .hidden-footer {
     max-width: 760px;
     margin: 24px auto 0 auto;
     padding: 0 14px;
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     align-items: center;
     gap: 10px;
   }
 
-  .btn-hidden-update {
+  .btn-hidden-action {
     background: transparent;
     color: #334155;
     font-size: 10px;
     font-weight: 400;
     padding: 4px 6px;
     opacity: 0.55;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
-  .btn-hidden-update:hover,
-  .btn-hidden-update:focus {
+  .btn-hidden-action:hover,
+  .btn-hidden-action:focus {
     opacity: 1;
     color: var(--muted);
+  }
+
+  .btn-hidden-reset.holding {
+    opacity: 1;
+    color: var(--danger-text);
+    font-weight: 700;
   }
 
   /* Modal */
@@ -466,7 +475,8 @@
 <main id="rosterContainer"></main>
 
 <div class="hidden-footer">
-  <button type="button" class="btn-hidden-update" id="openUpdateBtn" aria-label="Update roster">update</button>
+  <button type="button" class="btn-hidden-action btn-hidden-reset" id="holdResetBtn" aria-label="Hold to reset roster">reset</button>
+  <button type="button" class="btn-hidden-action" id="openUpdateBtn" aria-label="Update roster">update</button>
 </div>
 
 <!-- Hidden-access Update Modal -->
@@ -506,7 +516,7 @@ Rules:
       <div class="msg-box" id="msgBox"></div>
     </div>
 
-    <div class="build-note">App Build: 2026-11-29 09:46 EST</div>
+    <div class="build-note">App Build: 2026-11-29 10:55 EST</div>
   </div>
 </div>
 
@@ -514,6 +524,7 @@ Rules:
 (function () {
   const STORAGE_KEY = "daily_crew_roster_v1";
   const RESET_HOUR = 2; // Reset everything only at 02:00 AM
+  const HOLD_RESET_MS = 1200; // Must hold for 1.2s to force reset
 
   let state = {
     roster: null,
@@ -526,6 +537,7 @@ Rules:
   const searchInput = document.getElementById("searchInput");
   const searchHint = document.getElementById("searchHint");
 
+  const holdResetBtn = document.getElementById("holdResetBtn");
   const updateModal = document.getElementById("updateModal");
   const openUpdateBtn = document.getElementById("openUpdateBtn");
   const closeModalBtn = document.getElementById("closeModalBtn");
@@ -602,6 +614,12 @@ Rules:
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   }
 
+  function forceClearAllRosterData() {
+    localStorage.removeItem(STORAGE_KEY);
+    state.roster = null;
+    renderRoster();
+  }
+
   function normalizeCrewName(rawCrew) {
     let crew = String(rawCrew || "").trim().toUpperCase();
     if (!crew) return "";
@@ -631,7 +649,6 @@ Rules:
   }
 
   function renderRoster() {
-    const activeDayKey = getRosterDayKey();
     if (!state.roster || !Array.isArray(state.roster.crewGroups) || state.roster.crewGroups.length === 0) {
       rosterMeta.textContent = `Empty • Resets at 02:00`;
       rosterContainer.innerHTML = `
@@ -762,6 +779,42 @@ Rules:
       setTimeout(() => targetEl.classList.remove("highlight-pulse"), 1400);
     }
   });
+
+  /* Hold-to-reset at bottom-left */
+  let holdTimer = null;
+  let holdCompleted = false;
+
+  function startHoldReset() {
+    holdCompleted = false;
+    clearTimeout(holdTimer);
+    holdResetBtn.classList.add("holding");
+    holdResetBtn.textContent = "hold reset...";
+
+    holdTimer = setTimeout(() => {
+      holdCompleted = true;
+      forceClearAllRosterData();
+      holdResetBtn.textContent = "reset done";
+      setTimeout(() => {
+        holdResetBtn.classList.remove("holding");
+        holdResetBtn.textContent = "reset";
+      }, 1200);
+    }, HOLD_RESET_MS);
+  }
+
+  function cancelHoldReset() {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    if (!holdCompleted) {
+      holdResetBtn.classList.remove("holding");
+      holdResetBtn.textContent = "reset";
+    }
+  }
+
+  holdResetBtn.addEventListener("pointerdown", startHoldReset);
+  holdResetBtn.addEventListener("pointerup", cancelHoldReset);
+  holdResetBtn.addEventListener("pointerleave", cancelHoldReset);
+  holdResetBtn.addEventListener("pointercancel", cancelHoldReset);
+  holdResetBtn.addEventListener("contextmenu", e => e.preventDefault());
 
   /* Hidden-style update trigger & modal */
   function showMsg(type, text) {
