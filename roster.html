@@ -414,11 +414,6 @@
     padding-top: 10px;
     border-top: 1px solid var(--border);
   }
-
-  .status-ok {
-    color: var(--ok-text);
-    font-size: 11px;
-  }
 </style>
 </head>
 <body>
@@ -464,15 +459,15 @@
     <div class="photo-tips">
       <strong>Photo Tips Before You Upload:</strong>
       <ul>
-        <li>Capture the <strong>entire page</strong> in frame—especially the <strong>bottom footer</strong> (Page X of Y &amp; Prepared date).</li>
+        <li>Select photos <strong>in order</strong> (first sheet to last sheet)—app processes them in the exact upload order even if the bottom page number is slightly cropped.</li>
+        <li>Make sure no sheets are skipped in between and capture the <strong>main roster lines</strong> clearly.</li>
         <li>Hold steady, keep the sheet <strong>level/straight</strong>, and avoid glare or shadows.</li>
-        <li>Select all pages in order (typically under 10 photos). Any cut-off, missing, or wrong-date page will stop the upload.</li>
       </ul>
     </div>
 
     <div class="file-picker-box">
       <input type="file" id="photoInput" accept="image/*" multiple />
-      <div class="search-hint">Choose roster photos from your iPhone Photos library.</div>
+      <div class="search-hint">Select roster photos in order from your iPhone Photos library.</div>
     </div>
 
     <div class="preview-grid" id="previewGrid"></div>
@@ -665,7 +660,7 @@
       rosterContainer.innerHTML = `
         <div class="empty-state">
           <h2>No Roster Uploaded Yet</h2>
-          <p>Tap <strong>Update</strong> at the top right to upload today's printed roster photos.</p>
+          <p>Tap <strong>Update</strong> at the top right to upload today's printed roster photos in order.</p>
           <button class="btn-update" id="emptyUpdateBtn">Update Roster</button>
         </div>
       `;
@@ -970,8 +965,8 @@
         setProgress(`Scanning photo ${i + 1} of ${selectedFiles.length} (${file.name})...`);
         const img = await fileToImage(file);
 
-        const leftCanvas = cropToCanvas(img, 0.0, 0.14, 0.56, 0.78, 1200);
-        const footerCanvas = cropToCanvas(img, 0.0, 0.90, 1.0, 0.10, 1200);
+        const leftCanvas = cropToCanvas(img, 0.0, 0.12, 0.56, 0.84, 1200);
+        const footerCanvas = cropToCanvas(img, 0.0, 0.88, 1.0, 0.12, 1200);
 
         const [leftRes, footerRes] = await Promise.all([
           worker.recognize(leftCanvas),
@@ -979,58 +974,32 @@
         ]);
 
         const pageData = parseRosterText(leftRes.data.text || "", footerRes.data.text || "");
-        parsedPages.push({ index: i + 1, fileName: file.name, ...pageData });
+        parsedPages.push({
+          orderIndex: i + 1,
+          fileName: file.name,
+          ...pageData
+        });
       }
 
       await worker.terminate();
-      setProgress("Verifying pages and dates...");
+      setProgress("Checking roster entries and dates...");
 
-      /* Validation checks */
+      /* Date check only when a date is clearly readable in the footer */
       for (const p of parsedPages) {
-        if (!p.pageNum || !p.totalPages) {
-          throw new Error(`Photo #${p.index} (${p.fileName}): Bottom footer (PAGE X OF Y) was cut off or unreadable. Please retake showing the full bottom edge.`);
-        }
         if (p.preparedDate && p.preparedDate !== todayStr) {
-          throw new Error(`Photo #${p.index} (${p.fileName}): Roster date is ${p.preparedDate}, which does not match today (${todayStr}).`);
+          throw new Error(`Photo #${p.orderIndex} (${p.fileName}): Roster date is ${p.preparedDate}, which does not match today (${todayStr}).`);
         }
       }
 
-      const seenPages = new Set();
-      for (const p of parsedPages) {
-        if (seenPages.has(p.pageNum)) {
-          throw new Error(`Duplicate Page ${p.pageNum} detected in Photo #${p.index} (${p.fileName}).`);
-        }
-        seenPages.add(p.pageNum);
+      /* Ensure each photo has some readable crew data */
+      const totalCrewEntries = parsedPages.reduce((sum, p) => sum + p.crewGroups.length, 0);
+      if (totalCrewEntries === 0) {
+        throw new Error("Could not read any roster crew lines. Please retake with better lighting and focus.");
       }
 
-      const expectedTotal = parsedPages[0].totalPages;
-      if (parsedPages.some(p => p.totalPages !== expectedTotal)) {
-        throw new Error("Uploaded photos show inconsistent total page counts.");
-      }
-
-      const sortedNums = Array.from(seenPages).sort((a, b) => a - b);
-      if (sortedNums[0] !== 1) {
-        throw new Error(`Missing starting page: expected Page 1 first, but got Page ${sortedNums[0]}.`);
-      }
-
-      for (let idx = 0; idx < sortedNums.length; idx++) {
-        if (sortedNums[idx] !== idx + 1) {
-          throw new Error(`Missing page in sequence: expected Page ${idx + 1}, but found Page ${sortedNums[idx]}.`);
-        }
-      }
-
-      if (sortedNums.length < expectedTotal) {
-        const missing = [];
-        for (let n = 1; n <= expectedTotal; n++) {
-          if (!seenPages.has(n)) missing.push(n);
-        }
-        throw new Error(`Incomplete roster (${sortedNums.length}/${expectedTotal} pages). Missing Page(s): ${missing.join(", ")}.`);
-      }
-
-      /* Merge parsed crew groups */
+      /* Merge in exact uploaded order */
       const mergedMap = new Map();
-      const orderedPages = [...parsedPages].sort((a, b) => a.pageNum - b.pageNum);
-      for (const p of orderedPages) {
+      for (const p of parsedPages) {
         for (const g of p.crewGroups) {
           if (!mergedMap.has(g.crew)) {
             mergedMap.set(g.crew, { crew: g.crew, members: [] });
@@ -1043,8 +1012,9 @@
         }
       }
 
+      const detectedDate = parsedPages.find(p => p.preparedDate)?.preparedDate || todayStr;
       const finalRoster = {
-        preparedDate: orderedPages[0].preparedDate || todayStr,
+        preparedDate: detectedDate,
         crewGroups: Array.from(mergedMap.values())
       };
 
@@ -1058,7 +1028,7 @@
       previewGrid.innerHTML = "";
     } catch (err) {
       setProgress("");
-      showError(err.message || "Verification failed. Existing roster data was kept unchanged.");
+      showError(err.message || "Update failed. Existing roster data was kept unchanged.");
     } finally {
       verifyUploadBtn.disabled = selectedFiles.length === 0;
     }
