@@ -496,8 +496,8 @@
     <div class="section-box">
       <h3>1. Copy AI Prompt</h3>
       <ol class="steps">
-        <li>Copy the prompt below and upload today's roster photos (full or updated crews) into Gemini or another AI.</li>
-        <li>Copy the JSON output and paste it below. Only the crews in your JSON will be updated; other crews remain unchanged until 02:00 AM.</li>
+        <li>Copy the prompt below and upload today's roster photos into Gemini or another AI.</li>
+        <li>Updates within 10 min append to matching crews; updates after 10 min replace those crews. Full reset at 02:00 AM.</li>
       </ol>
       <div class="prompt-box" id="promptText">Extract the crew roster from these photos and output ONLY a valid JSON object with this exact structure:
 {"preparedDate":"MM/DD/YYYY","crewGroups":[{"crew":"CLEAN_CR01","members":[{"time":"21:00-05:00","empId":"215462","name":"ANDRES, PATRICK","isLead":true}]}]}
@@ -522,7 +522,7 @@ Rules:
       <div class="msg-box" id="msgBox"></div>
     </div>
 
-    <div class="build-note">App Build: 2026-11-29 12:10 EST</div>
+    <div class="build-note">App Build: 2026-11-29 12:30 EST</div>
   </div>
 </div>
 
@@ -531,6 +531,7 @@ Rules:
   const STORAGE_KEY = "daily_crew_roster_v1";
   const RESET_HOUR = 2; // Reset everything only at 02:00 AM
   const HOLD_RESET_MS = 1200; // Must hold for 1.2s before confirmation prompt
+  const APPEND_WINDOW_MS = 10 * 60 * 1000; // Within 10 min: append; over 10 min: replace affected crews
 
   let state = {
     roster: null,
@@ -590,7 +591,7 @@ Rules:
     return `${m}/${d}/${y} ${hh}:${mins} ${ampm}`;
   }
 
-  function loadRosterFromStorage() {
+  function loadStoredPayload() {
     const activeDayKey = getRosterDayKey();
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -606,15 +607,22 @@ Rules:
       if (!dataObj.updatedAt) {
         dataObj.updatedAt = formatNowDateTime();
       }
-      return dataObj;
+      const updatedTs = typeof parsed.updatedAtTs === "number" ? parsed.updatedAtTs : null;
+      return { data: dataObj, updatedAtTs: updatedTs };
     } catch (_) {
       return null;
     }
   }
 
-  function saveRosterToStorage(data) {
+  function loadRosterFromStorage() {
+    const payload = loadStoredPayload();
+    return payload ? payload.data : null;
+  }
+
+  function saveRosterToStorage(data, updatedAtTs) {
     const payload = {
       dateKey: getRosterDayKey(),
+      updatedAtTs: updatedAtTs || Date.now(),
       data: data
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -951,7 +959,16 @@ Rules:
     };
   }
 
-  function mergeWithExistingRoster(existingRoster, incomingPreparedDate, incomingGroups) {
+  function appendMemberUnique(list, candidate) {
+    const existing = list.find(x => x.empId === candidate.empId && x.time === candidate.time);
+    if (!existing) {
+      list.push({ ...candidate });
+    } else if (candidate.isLead) {
+      existing.isLead = true;
+    }
+  }
+
+  function mergeWithExistingRoster(existingRoster, lastUpdatedTs, nowTs, incomingPreparedDate, incomingGroups) {
     const mergedMap = new Map();
 
     if (existingRoster && Array.isArray(existingRoster.crewGroups)) {
@@ -965,19 +982,37 @@ Rules:
       }
     }
 
+    const within10Min = typeof lastUpdatedTs === "number" && (nowTs - lastUpdatedTs) <= APPEND_WINDOW_MS;
+
     for (const g of incomingGroups) {
-      mergedMap.set(g.crew, {
-        crew: g.crew,
-        members: g.members
-      });
+      if (within10Min && mergedMap.has(g.crew)) {
+        // Within 10 minutes: append incoming members without wiping existing ones
+        const combined = [...mergedMap.get(g.crew).members];
+        for (const m of g.members) {
+          appendMemberUnique(combined, m);
+        }
+        mergedMap.set(g.crew, {
+          crew: g.crew,
+          members: combined
+        });
+      } else {
+        // Over 10 minutes (or first update for this crew): reset affected crew & overwrite
+        mergedMap.set(g.crew, {
+          crew: g.crew,
+          members: [...g.members]
+        });
+      }
     }
 
-    const nowStamp = formatNowDateTime();
+    const nowStamp = formatNowDateTime(new Date(nowTs));
 
     return {
-      preparedDate: incomingPreparedDate || (existingRoster && existingRoster.preparedDate) || formatRosterDayMMDDYYYY(),
-      updatedAt: nowStamp,
-      crewGroups: Array.from(mergedMap.values())
+      mode: within10Min ? "appended (within 10m)" : "replaced (>10m)",
+      roster: {
+        preparedDate: incomingPreparedDate || (existingRoster && existingRoster.preparedDate) || formatRosterDayMMDDYYYY(new Date(nowTs)),
+        updatedAt: nowStamp,
+        crewGroups: Array.from(mergedMap.values())
+      }
     };
   }
 
@@ -993,18 +1028,28 @@ Rules:
       const parsed = JSON.parse(cleaned);
       const { preparedDate, incomingGroups } = parseIncomingCrews(parsed);
 
-      const currentDayRoster = loadRosterFromStorage();
-      const merged = mergeWithExistingRoster(currentDayRoster, preparedDate, incomingGroups);
+      const nowTs = Date.now();
+      const stored = loadStoredPayload();
+      const currentDayRoster = stored ? stored.data : null;
+      const lastUpdatedTs = stored ? stored.updatedAtTs : null;
+
+      const { mode, roster: merged } = mergeWithExistingRoster(
+        currentDayRoster,
+        lastUpdatedTs,
+        nowTs,
+        preparedDate,
+        incomingGroups
+      );
 
       state.roster = merged;
-      saveRosterToStorage(merged);
+      saveRosterToStorage(merged, nowTs);
       renderRoster();
 
       jsonInput.value = "";
       const updatedCrewNames = incomingGroups.map(g => g.crew).join(", ");
       showMsg(
         "ok",
-        `Updated ${incomingGroups.length} crew(s) [${updatedCrewNames}] at ${merged.updatedAt}. Total active: ${merged.crewGroups.length} crews.`
+        `Updated [${updatedCrewNames}] (${mode}) at ${merged.updatedAt}. Active crews: ${merged.crewGroups.length}.`
       );
     } catch (err) {
       showMsg("err", err.message || "Could not parse JSON. Check the pasted text and try again.");
