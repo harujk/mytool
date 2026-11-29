@@ -516,7 +516,7 @@ Rules:
       <div class="msg-box" id="msgBox"></div>
     </div>
 
-    <div class="build-note">App Build: 2026-11-29 10:55 EST</div>
+    <div class="build-note">App Build: 2026-11-29 11:04 EST</div>
   </div>
 </div>
 
@@ -524,7 +524,7 @@ Rules:
 (function () {
   const STORAGE_KEY = "daily_crew_roster_v1";
   const RESET_HOUR = 2; // Reset everything only at 02:00 AM
-  const HOLD_RESET_MS = 1200; // Must hold for 1.2s to force reset
+  const HOLD_RESET_MS = 1200; // Must hold for 1.2s before confirmation prompt
 
   let state = {
     roster: null,
@@ -780,33 +780,43 @@ Rules:
     }
   });
 
-  /* Hold-to-reset at bottom-left */
+  /* Hold-to-reset + confirmation prompt at bottom-left */
   let holdTimer = null;
-  let holdCompleted = false;
+  let holdTriggered = false;
+
+  function resetHoldButtonVisual() {
+    holdResetBtn.classList.remove("holding");
+    holdResetBtn.textContent = "reset";
+  }
 
   function startHoldReset() {
-    holdCompleted = false;
+    holdTriggered = false;
     clearTimeout(holdTimer);
     holdResetBtn.classList.add("holding");
     holdResetBtn.textContent = "hold reset...";
 
     holdTimer = setTimeout(() => {
-      holdCompleted = true;
-      forceClearAllRosterData();
-      holdResetBtn.textContent = "reset done";
-      setTimeout(() => {
-        holdResetBtn.classList.remove("holding");
-        holdResetBtn.textContent = "reset";
-      }, 1200);
+      holdTriggered = true;
+      resetHoldButtonVisual();
+
+      const confirmed = window.confirm(
+        "Are you sure you want to reset and clear all stored roster data?"
+      );
+      if (confirmed) {
+        forceClearAllRosterData();
+        holdResetBtn.textContent = "reset done";
+        setTimeout(() => {
+          holdResetBtn.textContent = "reset";
+        }, 1200);
+      }
     }, HOLD_RESET_MS);
   }
 
   function cancelHoldReset() {
     clearTimeout(holdTimer);
     holdTimer = null;
-    if (!holdCompleted) {
-      holdResetBtn.classList.remove("holding");
-      holdResetBtn.textContent = "reset";
+    if (!holdTriggered) {
+      resetHoldButtonVisual();
     }
   }
 
