@@ -70,7 +70,7 @@
     border-radius: 8px;
     cursor: pointer;
     font-weight: 600;
-    transition: opacity 0.15s ease, transform 0.1s ease, color 0.15s ease;
+    transition: opacity 0.15s ease, transform 0.1s ease, color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
   }
 
   button:active { transform: scale(0.98); }
@@ -394,11 +394,17 @@
 
   .btn-copy {
     width: 100%;
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    padding: 9px 10px;
+    background: var(--accent-btn);
+    color: #fff;
+    border: 1px solid var(--accent);
+    padding: 10px 12px;
     font-size: 12px;
+  }
+
+  .btn-copy.copied {
+    background: #15803d;
+    border-color: #22c55e;
+    color: #fff;
   }
 
   .btn-apply {
@@ -506,7 +512,7 @@ Rules:
 
     <div class="section-box">
       <h3>2. Paste Roster JSON Text</h3>
-      <textarea id="jsonInput" placeholder='{"preparedDate":"11/28/2026","crewGroups":[{"crew":"CLEAN_CR01","members":[{"time":"21:00-05:00","empId":"215462","name":"ANDRES, PATRICK","isLead":true}]}]}'></textarea>
+      <textarea id="jsonInput" placeholder="Paste roster JSON here..."></textarea>
 
       <div class="btn-row">
         <button type="button" class="btn-apply" id="applyBtn">Apply Crew Update</button>
@@ -516,7 +522,7 @@ Rules:
       <div class="msg-box" id="msgBox"></div>
     </div>
 
-    <div class="build-note">App Build: 2026-11-29 11:04 EST</div>
+    <div class="build-note">App Build: 2026-11-29 12:10 EST</div>
   </div>
 </div>
 
@@ -827,13 +833,34 @@ Rules:
   holdResetBtn.addEventListener("contextmenu", e => e.preventDefault());
 
   /* Hidden-style update trigger & modal */
+  let copyResetTimer = null;
+
   function showMsg(type, text) {
     msgBox.className = `msg-box ${type}`;
     msgBox.textContent = text;
   }
 
+  function resetCopyButtonVisual() {
+    clearTimeout(copyResetTimer);
+    copyPromptBtn.classList.remove("copied");
+    copyPromptBtn.textContent = "Copy AI Prompt";
+  }
+
+  function triggerCopiedFeedback() {
+    clearTimeout(copyResetTimer);
+    copyPromptBtn.classList.add("copied");
+    copyPromptBtn.textContent = "Copied!";
+    showMsg("ok", "Prompt copied to clipboard.");
+    copyResetTimer = setTimeout(() => {
+      copyPromptBtn.classList.remove("copied");
+      copyPromptBtn.textContent = "Copy AI Prompt";
+    }, 1800);
+  }
+
   openUpdateBtn.addEventListener("click", () => {
+    jsonInput.value = "";
     msgBox.className = "msg-box";
+    resetCopyButtonVisual();
     updateModal.classList.add("open");
   });
 
@@ -846,15 +873,20 @@ Rules:
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
-      } else {
-        const temp = document.createElement("textarea");
-        temp.value = text;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand("copy");
-        document.body.removeChild(temp);
+        triggerCopiedFeedback();
+        return;
       }
-      showMsg("ok", "Prompt copied.");
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(temp);
+      if (ok) {
+        triggerCopiedFeedback();
+      } else {
+        showMsg("err", "Could not copy automatically. Copy the prompt text manually.");
+      }
     } catch (_) {
       showMsg("err", "Could not copy automatically. Copy the prompt text manually.");
     }
@@ -968,6 +1000,7 @@ Rules:
       saveRosterToStorage(merged);
       renderRoster();
 
+      jsonInput.value = "";
       const updatedCrewNames = incomingGroups.map(g => g.crew).join(", ");
       showMsg(
         "ok",
