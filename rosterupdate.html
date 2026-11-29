@@ -72,13 +72,27 @@
   }
 
   .steps {
-    margin: 0;
+    margin: 0 0 12px 0;
     padding-left: 18px;
     font-size: 12px;
     color: #cbd5e1;
   }
 
   .steps li { margin-bottom: 5px; }
+
+  .prompt-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 11px;
+    color: #cbd5e1;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 10px;
+    max-height: 130px;
+    overflow-y: auto;
+  }
 
   textarea {
     width: 100%;
@@ -108,6 +122,13 @@
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
+  }
+
+  .btn-copy {
+    width: 100%;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
   }
 
   .btn-apply {
@@ -159,16 +180,24 @@
 
 <main>
   <div class="card">
-    <h2>How to Update (Paste Text Only)</h2>
+    <h2>1. Copy AI Extraction Prompt</h2>
     <ol class="steps">
-      <li>Upload all of today's roster photos into Gemini and ask for the roster JSON text.</li>
-      <li>Copy the JSON text and <strong>paste it directly</strong> into the box below (no file saving needed).</li>
-      <li>Tap <strong>Apply Roster Update</strong> to replace previous data for today.</li>
+      <li>Tap <strong>Copy AI Prompt</strong> below.</li>
+      <li>Upload all of today's roster photos into Gemini, ChatGPT, or another vision AI with the prompt pasted in.</li>
+      <li>Copy the JSON output from the AI and paste it into Step 2 below.</li>
     </ol>
+    <div class="prompt-box" id="promptText">Extract the crew roster from these photos and output ONLY a valid JSON object with this exact structure:
+{"preparedDate":"MM/DD/YYYY","crewGroups":[{"crew":"CLEAN_CR01","members":[{"time":"21:00-05:00","empId":"215462","name":"ANDRES, PATRICK","isLead":true}]}]}
+Rules:
+- Merge @LCSCA lead sections into their base crew (e.g., CLEAN_CR24@LCSCA -> CLEAN_CR24) and set "isLead": true for lead rows.
+- Keep multiple shifts for the same employee as separate entries.
+- Ignore QUALIFICATIONS and REMARKS columns.
+- Output JSON only, no extra commentary.</div>
+    <button class="btn-copy" id="copyPromptBtn">Copy AI Prompt</button>
   </div>
 
   <div class="card">
-    <h2>Paste Roster JSON Text</h2>
+    <h2>2. Paste Roster JSON Text</h2>
     <textarea id="jsonInput" placeholder='{"preparedDate":"11/28/2026","crewGroups":[{"crew":"CLEAN_CR01","members":[{"time":"21:00-05:00","empId":"215462","name":"ANDRES, PATRICK","isLead":true}]}]}'></textarea>
 
     <div class="btn-row">
@@ -179,13 +208,15 @@
     <div class="msg-box" id="msgBox"></div>
   </div>
 
-  <div class="build-foot">App Build: 2026-11-28 21:39 EST</div>
+  <div class="build-foot">App Build: 2026-11-28 21:44 EST</div>
 </main>
 
 <script>
 (function () {
   const STORAGE_KEY = "daily_crew_roster_v1";
 
+  const promptText = document.getElementById("promptText");
+  const copyPromptBtn = document.getElementById("copyPromptBtn");
   const jsonInput = document.getElementById("jsonInput");
   const applyBtn = document.getElementById("applyBtn");
   const clearTextBtn = document.getElementById("clearTextBtn");
@@ -233,6 +264,25 @@
     msgBox.className = `msg-box ${type}`;
     msgBox.textContent = text;
   }
+
+  copyPromptBtn.addEventListener("click", async () => {
+    const text = promptText.textContent || "";
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+      }
+      showMessage("ok", "Prompt copied! Paste it into Gemini, ChatGPT, or another AI along with your roster photos.");
+    } catch (_) {
+      showMessage("err", "Could not copy automatically. Please select and copy the prompt text manually.");
+    }
+  });
 
   function extractJsonText(rawText) {
     let cleaned = String(rawText || "").trim();
