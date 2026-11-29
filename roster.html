@@ -426,7 +426,7 @@
   <div class="brand">
     <h1>Daily Crew Roster</h1>
     <div class="meta" id="rosterMeta">Empty • Resets daily</div>
-    <div class="app-ver" id="appVersionInfo">Last Updated: 2026-11-28 21:05 EST</div>
+    <div class="app-ver" id="appVersionInfo">Last Updated: 2026-11-28 21:15 EST</div>
   </div>
   <div class="header-actions">
     <button class="btn-update" id="openUpdateBtn">Update</button>
@@ -464,15 +464,15 @@
     <div class="photo-tips">
       <strong>Photo Tips Before You Upload:</strong>
       <ul>
-        <li>Select photos <strong>in order</strong> (first sheet to last sheet)—uploaded order is used automatically.</li>
-        <li>Make sure no sheets are skipped in between and capture the <strong>main roster lines</strong> clearly.</li>
-        <li>Hold steady, keep the sheet <strong>level/straight</strong>, and avoid glare or shadows.</li>
+        <li>Select <strong>all pages</strong> of today's roster—do not upload only part of the sheets or skip pages in between.</li>
+        <li>Capture the <strong>main roster lines</strong> clearly and keep the sheet <strong>level/straight</strong>.</li>
+        <li>Hold steady and avoid glare or heavy shadows so text reads cleanly.</li>
       </ul>
     </div>
 
     <div class="file-picker-box">
       <input type="file" id="photoInput" accept="image/*" multiple />
-      <div class="search-hint">Select roster photos from your iPhone Photos library.</div>
+      <div class="search-hint">Select all roster photos from your iPhone Photos library.</div>
     </div>
 
     <div class="preview-grid" id="previewGrid"></div>
@@ -665,7 +665,7 @@
       rosterContainer.innerHTML = `
         <div class="empty-state">
           <h2>No Roster Uploaded Yet</h2>
-          <p>Tap <strong>Update</strong> at the top right to upload today's printed roster photos.</p>
+          <p>Tap <strong>Update</strong> at the top right to upload all of today's printed roster photos.</p>
           <button class="btn-update" id="emptyUpdateBtn">Update Roster</button>
         </div>
       `;
@@ -885,10 +885,57 @@
       .replace(/B/g, "8");
   }
 
+  function isValidTimeRange(timeStr) {
+    const m = /^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/.exec(timeStr);
+    if (!m) return false;
+    const h1 = parseInt(m[1], 10), min1 = parseInt(m[2], 10);
+    const h2 = parseInt(m[3], 10), min2 = parseInt(m[4], 10);
+    return h1 >= 0 && h1 <= 23 && min1 >= 0 && min1 <= 59 && h2 >= 0 && h2 <= 23 && min2 >= 0 && min2 <= 59;
+  }
+
+  function cleanEmployeeName(rawName) {
+    let name = String(rawName || "")
+      .replace(/\bN:\s*[A-Za-z0-9]+\b/gi, " ")
+      .replace(/\b(FT_R|FT|PT)\b/gi, " ")
+      .replace(/[®©™@*#]/g, " ")
+      .replace(/[-—–_=+~`\\|<>]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (name.includes(",")) {
+      const parts = name.split(",");
+      const last = parts[0].replace(/[^A-Za-z\s'-]/g, "").trim();
+      const firstTokens = (parts[1] || "")
+        .replace(/[^A-Za-z\s'-]/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(tok => /^[A-Za-z'-]{1,15}$/.test(tok))
+        .slice(0, 2);
+      if (last.length >= 2) {
+        name = firstTokens.length ? `${last.toUpperCase()}, ${firstTokens.join(" ").toUpperCase()}` : last.toUpperCase();
+      }
+    } else {
+      const tokens = name
+        .replace(/[^A-Za-z\s'-]/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(tok => /^[A-Za-z'-]{2,15}$/.test(tok))
+        .slice(0, 3);
+      name = tokens.join(" ").toUpperCase();
+    }
+
+    if (name.length < 2 || name.length > 42 || !/[A-Z]{2}/.test(name)) {
+      return "";
+    }
+    return name;
+  }
+
   function parseRosterText(leftText) {
     const lines = leftText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     const crewMap = new Map();
     let currentCrew = null;
+
+    const headerRegex = /\b((?:CLEAN_CR\d+|OVERNIGHT_CR\d+|RLF_CSCA|RCVRY_CR\d+|SEAT_COVER|SECURITY|TRUCK|DETAILING|RECOVERY|STI|AF|OUT_OF_PLAN)(?:@LCSCA)?)\b/i;
 
     for (const line of lines) {
       const upper = line.toUpperCase();
@@ -896,13 +943,16 @@
         upper.includes("QUALIFICATIONS") ||
         upper.includes("REMARKS") ||
         upper.includes("SUJET") ||
+        upper.includes("MODIFICATIONS") ||
+        upper.includes("SUBJECT TO CHANGE") ||
         upper.includes("DAILY ROSTER") ||
+        upper.includes("PREPARED ON") ||
         upper.startsWith("PAGE ")
       ) {
         continue;
       }
 
-      const crewMatch = /\b((?:CLEAN_CR\d+|OVERNIGHT_CR\d+|RLF_CSCA|RCVRY_CR\d+|SEAT_COVER|SECURITY|TRUCK|DETAILING|RECOVERY|STI|AF|OUT_OF_PLAN)(?:@LCSCA)?)\b/i.exec(line);
+      const crewMatch = headerRegex.exec(line);
       if (crewMatch) {
         const rawHeader = crewMatch[1].toUpperCase();
         const isLeadHeader = rawHeader.includes("@LCSCA") || rawHeader.includes("_CSCA");
@@ -917,19 +967,20 @@
       const timeMatch = /(\d{2}[:.]\d{2}\s*-\s*\d{2}[:.]\d{2})/.exec(line);
       if (timeMatch && currentCrew) {
         const timeStr = fixDigits(timeMatch[1]).replace(/\./g, ":").replace(/\s+/g, "");
+        if (!isValidTimeRange(timeStr)) continue;
+
         const afterTime = line.slice(timeMatch.index + timeMatch[0].length).trim();
         const empMatch = /\b([A-Za-z0-9]{6})\b/.exec(afterTime);
         if (empMatch) {
           const empId = fixDigits(empMatch[1]);
           if (/^\d{6}$/.test(empId)) {
-            let namePart = afterTime.slice(empMatch.index + empMatch[0].length).trim();
-            namePart = namePart.replace(/\bN:\d{6}\b/gi, "").replace(/\b(FT_R|FT|PT)\b/gi, "").trim();
-            namePart = namePart.replace(/^[^A-Za-z]+/, "").trim();
-            if (namePart.length >= 2) {
+            const rawNamePart = afterTime.slice(empMatch.index + empMatch[0].length).trim();
+            const cleanName = cleanEmployeeName(rawNamePart);
+            if (cleanName) {
               crewMap.get(currentCrew.baseCrew).members.push({
                 time: timeStr,
                 empId,
-                name: namePart.toUpperCase(),
+                name: cleanName,
                 isLead: currentCrew.isLeadHeader
               });
             }
@@ -960,7 +1011,7 @@
         setProgress(`Scanning photo ${i + 1} of ${selectedFiles.length} (${file.name})...`);
         const img = await fileToImage(file);
 
-        const leftCanvas = cropToCanvas(img, 0.0, 0.12, 0.56, 0.86, 1200);
+        const leftCanvas = cropToCanvas(img, 0.0, 0.12, 0.48, 0.86, 1200);
         const leftRes = await worker.recognize(leftCanvas);
 
         const pageData = parseRosterText(leftRes.data.text || "");
@@ -979,6 +1030,7 @@
         throw new Error("Could not read any roster crew lines. Please retake with better lighting and focus.");
       }
 
+      /* Merge by crew; allow same employee across different shifts (empId + time) */
       const mergedMap = new Map();
       for (const p of parsedPages) {
         for (const g of p.crewGroups) {
@@ -988,7 +1040,12 @@
           const target = mergedMap.get(g.crew);
           for (const m of g.members) {
             const exists = target.members.some(x => x.empId === m.empId && x.time === m.time);
-            if (!exists) target.members.push(m);
+            if (!exists) {
+              target.members.push(m);
+            } else if (m.isLead) {
+              const existing = target.members.find(x => x.empId === m.empId && x.time === m.time);
+              if (existing) existing.isLead = true;
+            }
           }
         }
       }
