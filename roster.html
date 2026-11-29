@@ -478,7 +478,8 @@
       <div class="prompt-box" id="promptText">Extract the crew roster from these photos and output ONLY a valid JSON object with this exact structure:
 {"preparedDate":"MM/DD/YYYY","crewGroups":[{"crew":"CLEAN_CR01","members":[{"time":"21:00-05:00","empId":"215462","name":"ANDRES, PATRICK","isLead":true}]}]}
 Rules:
-- Merge @LCSCA lead sections into their base crew (e.g., CLEAN_CR24@LCSCA -> CLEAN_CR24) and set "isLead": true for lead rows.
+- Merge @LCSCA lead sections into their base crew (e.g., CLEAN_CR24@LCSCA -> CLEAN_CR24, RLF@LCSCA -> RLF) and set "isLead": true ONLY for @LCSCA lead rows.
+- Treat RLF_CSCA as crew "RLF", and do NOT mark RLF_CSCA members as leads unless explicitly in @LCSCA.
 - Keep multiple shifts for the same employee as separate entries.
 - Ignore QUALIFICATIONS and REMARKS columns.
 - Output JSON only, no extra commentary.</div>
@@ -497,7 +498,7 @@ Rules:
       <div class="msg-box" id="msgBox"></div>
     </div>
 
-    <div class="build-note">App Build: 2026-11-28 21:58 EST</div>
+    <div class="build-note">App Build: 2026-11-28 22:12 EST</div>
   </div>
 </div>
 
@@ -567,6 +568,14 @@ Rules:
       data: data
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  }
+
+  function normalizeCrewName(rawCrew) {
+    let crew = String(rawCrew || "").trim().toUpperCase();
+    if (!crew) return "";
+    crew = crew.replace(/@LCSCA$/i, "");
+    if (crew === "RLF_CSCA") return "RLF";
+    return crew;
   }
 
   function sortCrewGroups(groups) {
@@ -771,8 +780,9 @@ Rules:
     for (const g of parsed.crewGroups) {
       const rawCrew = String(g.crew || "").trim().toUpperCase();
       if (!rawCrew) continue;
-      const baseCrew = rawCrew.replace(/@LCSCA$/i, "");
-      const headerIsLead = rawCrew.includes("@LCSCA") || rawCrew.includes("_CSCA");
+      const baseCrew = normalizeCrewName(rawCrew);
+      if (!baseCrew) continue;
+      const headerIsLead = rawCrew.includes("@LCSCA");
 
       if (!crewMap.has(baseCrew)) {
         crewMap.set(baseCrew, { crew: baseCrew, members: [] });
