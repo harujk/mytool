@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Roster Update Tool</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #475569;
+    --accent: #38bdf8;
+    --accent-btn: #0284c7;
+    --danger-bg: rgba(239, 68, 68, 0.16);
+    --danger-border: #ef4444;
+    --danger-text: #fca5a5;
+    --ok-bg: rgba(34, 197, 94, 0.16);
+    --ok-border: #22c55e;
+    --ok-text: #86efac;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    padding: 0 0 60px 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  header .sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .card h2 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    color: var(--accent);
+  }
+
+  .steps {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+
+  .steps li { margin-bottom: 5px; }
+
+  textarea {
+    width: 100%;
+    min-height: 220px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    resize: vertical;
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  button {
+    font-family: inherit;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-apply {
+    background: var(--accent-btn);
+    color: #fff;
+  }
+
+  .btn-clear {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .msg-box {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .msg-box.err {
+    display: block;
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: var(--danger-text);
+  }
+
+  .msg-box.ok {
+    display: block;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    color: var(--ok-text);
+  }
+
+  .build-foot {
+    margin-top: 16px;
+    font-size: 10px;
+    color: #64748b;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Roster Update Page</h1>
+  <div class="sub" id="currentStatus">Checking today's roster...</div>
+</header>
+
+<main>
+  <div class="card">
+    <h2>How to Update (Paste Text Only)</h2>
+    <ol class="steps">
+      <li>Upload all of today's roster photos into Gemini and ask for the roster JSON text.</li>
+      <li>Copy the JSON text and <strong>paste it directly</strong> into the box below (no file saving needed).</li>
+      <li>Tap <strong>Apply Roster Update</strong> to replace previous data for today.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Paste Roster JSON Text</h2>
+    <textarea id="jsonInput" placeholder='{"preparedDate":"11/28/2026","crewGroups":[{"crew":"CLEAN_CR01","members":[{"time":"21:00-05:00","empId":"215462","name":"ANDRES, PATRICK","isLead":true}]}]}'></textarea>
+
+    <div class="btn-row">
+      <button class="btn-apply" id="applyBtn">Apply Roster Update</button>
+      <button class="btn-clear" id="clearTextBtn">Clear Box</button>
+    </div>
+
+    <div class="msg-box" id="msgBox"></div>
+  </div>
+
+  <div class="build-foot">App Build: 2026-11-28 21:39 EST</div>
+</main>
+
+<script>
+(function () {
+  const STORAGE_KEY = "daily_crew_roster_v1";
+
+  const jsonInput = document.getElementById("jsonInput");
+  const applyBtn = document.getElementById("applyBtn");
+  const clearTextBtn = document.getElementById("clearTextBtn");
+  const msgBox = document.getElementById("msgBox");
+  const currentStatus = document.getElementById("currentStatus");
+
+  function getTodayKey() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function formatTodayMMDDYYYY() {
+    const now = new Date();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    const y = now.getFullYear();
+    return `${m}/${d}/${y}`;
+  }
+
+  function refreshStatus() {
+    const todayKey = getTodayKey();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        currentStatus.textContent = `Date ${todayKey} • No active roster stored`;
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      if (parsed.dateKey !== todayKey) {
+        localStorage.removeItem(STORAGE_KEY);
+        currentStatus.textContent = `Date ${todayKey} • Reset for new day (empty)`;
+        return;
+      }
+      const count = Array.isArray(parsed.data?.crewGroups) ? parsed.data.crewGroups.length : 0;
+      currentStatus.textContent = `Date ${todayKey} • Active (${count} crew groups)`;
+    } catch (_) {
+      currentStatus.textContent = `Date ${todayKey} • Ready`;
+    }
+  }
+
+  function showMessage(type, text) {
+    msgBox.className = `msg-box ${type}`;
+    msgBox.textContent = text;
+  }
+
+  function extractJsonText(rawText) {
+    let cleaned = String(rawText || "").trim();
+    cleaned = cleaned.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    return cleaned;
+  }
+
+  function normalizeRosterPayload(parsed) {
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.crewGroups)) {
+      throw new Error("Invalid format: JSON must contain a 'crewGroups' array.");
+    }
+
+    const crewMap = new Map();
+
+    for (const g of parsed.crewGroups) {
+      const rawCrew = String(g.crew || "").trim().toUpperCase();
+      if (!rawCrew) continue;
+      const baseCrew = rawCrew.replace(/@LCSCA$/i, "");
+      const headerIsLead = rawCrew.includes("@LCSCA") || rawCrew.includes("_CSCA");
+
+      if (!crewMap.has(baseCrew)) {
+        crewMap.set(baseCrew, { crew: baseCrew, members: [] });
+      }
+      const target = crewMap.get(baseCrew);
+
+      const members = Array.isArray(g.members) ? g.members : [];
+      for (const m of members) {
+        const time = String(m.time || "").trim();
+        const empId = String(m.empId || "").replace(/\D/g, "").trim();
+        const name = String(m.name || "").trim().toUpperCase();
+        const isLead = Boolean(m.isLead || headerIsLead);
+
+        if (!empId || !name) continue;
+
+        const existing = target.members.find(x => x.empId === empId && x.time === time);
+        if (!existing) {
+          target.members.push({
+            time: time || "--:--",
+            empId,
+            name,
+            isLead
+          });
+        } else if (isLead) {
+          existing.isLead = true;
+        }
+      }
+    }
+
+    const groups = Array.from(crewMap.values()).filter(g => g.members.length > 0);
+    if (groups.length === 0) {
+      throw new Error("No valid crew members found in the pasted JSON.");
+    }
+
+    return {
+      preparedDate: String(parsed.preparedDate || formatTodayMMDDYYYY()).trim(),
+      crewGroups: groups
+    };
+  }
+
+  applyBtn.addEventListener("click", () => {
+    msgBox.className = "msg-box";
+    const cleaned = extractJsonText(jsonInput.value);
+    if (!cleaned) {
+      showMessage("err", "Please paste JSON roster text first.");
+      return;
+    }
+
+    try {
+      const parsed = JSON.parse(cleaned);
+      const normalized = normalizeRosterPayload(parsed);
+
+      const payload = {
+        dateKey: getTodayKey(),
+        data: normalized
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      refreshStatus();
+
+      const totalStaff = normalized.crewGroups.reduce((acc, g) => acc + g.members.length, 0);
+      showMessage("ok", `Updated! Saved ${normalized.crewGroups.length} crews (${totalStaff} entries) for ${getTodayKey()}.`);
+    } catch (err) {
+      showMessage("err", err.message || "Could not parse JSON. Check the pasted text and try again.");
+    }
+  });
+
+  clearTextBtn.addEventListener("click", () => {
+    jsonInput.value = "";
+    msgBox.className = "msg-box";
+    jsonInput.focus();
+  });
+
+  refreshStatus();
+})();
+</script>
+</body>
+</html>
