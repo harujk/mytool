@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -61,6 +60,8 @@
   .brand .meta {
     font-size: 11px;
     color: var(--muted);
+    line-height: 1.35;
+    margin-top: 2px;
   }
 
   button {
@@ -99,7 +100,7 @@
 
   .search-bar {
     position: sticky;
-    top: 53px;
+    top: 56px;
     z-index: 25;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
@@ -505,7 +506,7 @@ Rules:
       <div class="msg-box" id="msgBox"></div>
     </div>
 
-    <div class="build-note">App Build: 2026-11-29 09:40 EST</div>
+    <div class="build-note">App Build: 2026-11-29 09:46 EST</div>
   </div>
 </div>
 
@@ -584,6 +585,9 @@ Rules:
       }
       const dataObj = parsed.data || (Array.isArray(parsed.crewGroups) ? parsed : null);
       if (!dataObj || !Array.isArray(dataObj.crewGroups)) return null;
+      if (!dataObj.updatedAt) {
+        dataObj.updatedAt = formatNowDateTime();
+      }
       return dataObj;
     } catch (_) {
       return null;
@@ -629,7 +633,7 @@ Rules:
   function renderRoster() {
     const activeDayKey = getRosterDayKey();
     if (!state.roster || !Array.isArray(state.roster.crewGroups) || state.roster.crewGroups.length === 0) {
-      rosterMeta.textContent = `${activeDayKey} • Empty (Resets 02:00)`;
+      rosterMeta.textContent = `Empty • Resets at 02:00`;
       rosterContainer.innerHTML = `
         <div class="empty-state">
           <h2>No Roster Posted Yet</h2>
@@ -644,9 +648,8 @@ Rules:
       members: normalizeCrewMembers(Array.isArray(g.members) ? g.members : [])
     }));
 
-    const prepText = state.roster.preparedDate || activeDayKey;
-    const updText = state.roster.updatedAt ? ` • Updated ${state.roster.updatedAt}` : "";
-    rosterMeta.textContent = `${activeDayKey} • Prep ${prepText}${updText}`;
+    const updText = state.roster.updatedAt || formatNowDateTime();
+    rosterMeta.textContent = `Updated: ${updText}`;
 
     rosterContainer.innerHTML = sortedGroups.map(group => {
       const safeCrew = escapeAttr(group.crew);
@@ -856,7 +859,6 @@ Rules:
   function mergeWithExistingRoster(existingRoster, incomingPreparedDate, incomingGroups) {
     const mergedMap = new Map();
 
-    // Keep all existing crews for the current roster day (until 02:00 AM reset)
     if (existingRoster && Array.isArray(existingRoster.crewGroups)) {
       for (const g of existingRoster.crewGroups) {
         const key = normalizeCrewName(g.crew);
@@ -868,7 +870,6 @@ Rules:
       }
     }
 
-    // Replace only the crews included in this update
     for (const g of incomingGroups) {
       mergedMap.set(g.crew, {
         crew: g.crew,
@@ -897,7 +898,6 @@ Rules:
       const parsed = JSON.parse(cleaned);
       const { preparedDate, incomingGroups } = parseIncomingCrews(parsed);
 
-      // Reload current day's stored roster right before merging (auto-clears if past 02:00 AM)
       const currentDayRoster = loadRosterFromStorage();
       const merged = mergeWithExistingRoster(currentDayRoster, preparedDate, incomingGroups);
 
@@ -943,4 +943,3 @@ Rules:
 </script>
 </body>
 </html>
-
