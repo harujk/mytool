@@ -433,7 +433,7 @@
 <header>
   <div class="brand">
     <h1>Daily Crew Roster</h1>
-    <div class="meta" id="rosterMeta">Empty • Resets daily</div>
+    <div class="meta" id="rosterMeta">Empty • Resets at 02:00</div>
   </div>
 </header>
 
@@ -498,13 +498,14 @@ Rules:
       <div class="msg-box" id="msgBox"></div>
     </div>
 
-    <div class="build-note">App Build: 2026-11-28 22:12 EST</div>
+    <div class="build-note">App Build: 2026-11-28 22:35 EST</div>
   </div>
 </div>
 
 <script>
 (function () {
   const STORAGE_KEY = "daily_crew_roster_v1";
+  const RESET_HOUR = 2; // Reset daily at 02:00 AM so overnight crews keep viewing
 
   let state = {
     roster: null,
@@ -527,30 +528,36 @@ Rules:
   const clearTextBtn = document.getElementById("clearTextBtn");
   const msgBox = document.getElementById("msgBox");
 
-  function getTodayKey() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const d = String(now.getDate()).padStart(2, "0");
+  function getRosterDayKey(dateObj) {
+    const shifted = new Date(dateObj || new Date());
+    if (shifted.getHours() < RESET_HOUR) {
+      shifted.setDate(shifted.getDate() - 1);
+    }
+    const y = shifted.getFullYear();
+    const m = String(shifted.getMonth() + 1).padStart(2, "0");
+    const d = String(shifted.getDate()).padStart(2, "0");
     return `${y}-${m}-${d}`;
   }
 
-  function formatTodayMMDDYYYY() {
-    const now = new Date();
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const d = String(now.getDate()).padStart(2, "0");
-    const y = now.getFullYear();
+  function formatRosterDayMMDDYYYY(dateObj) {
+    const shifted = new Date(dateObj || new Date());
+    if (shifted.getHours() < RESET_HOUR) {
+      shifted.setDate(shifted.getDate() - 1);
+    }
+    const m = String(shifted.getMonth() + 1).padStart(2, "0");
+    const d = String(shifted.getDate()).padStart(2, "0");
+    const y = shifted.getFullYear();
     return `${m}/${d}/${y}`;
   }
 
   function loadRosterFromStorage() {
-    const todayKey = getTodayKey();
+    const activeDayKey = getRosterDayKey();
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== "object") return null;
-      if (parsed.dateKey && parsed.dateKey !== todayKey) {
+      if (parsed.dateKey && parsed.dateKey !== activeDayKey) {
         localStorage.removeItem(STORAGE_KEY);
         return null;
       }
@@ -564,7 +571,7 @@ Rules:
 
   function saveRosterToStorage(data) {
     const payload = {
-      dateKey: getTodayKey(),
+      dateKey: getRosterDayKey(),
       data: data
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -599,9 +606,9 @@ Rules:
   }
 
   function renderRoster() {
-    const todayKey = getTodayKey();
+    const activeDayKey = getRosterDayKey();
     if (!state.roster || !Array.isArray(state.roster.crewGroups) || state.roster.crewGroups.length === 0) {
-      rosterMeta.textContent = `${todayKey} • Empty`;
+      rosterMeta.textContent = `${activeDayKey} • Empty (Resets 02:00)`;
       rosterContainer.innerHTML = `
         <div class="empty-state">
           <h2>No Roster Posted Yet</h2>
@@ -616,7 +623,7 @@ Rules:
       members: normalizeCrewMembers(Array.isArray(g.members) ? g.members : [])
     }));
 
-    rosterMeta.textContent = `${todayKey} • Prepared ${state.roster.preparedDate || todayKey}`;
+    rosterMeta.textContent = `${activeDayKey} • Prepared ${state.roster.preparedDate || activeDayKey}`;
 
     rosterContainer.innerHTML = sortedGroups.map(group => {
       const safeCrew = escapeAttr(group.crew);
@@ -818,7 +825,7 @@ Rules:
     }
 
     return {
-      preparedDate: String(parsed.preparedDate || formatTodayMMDDYYYY()).trim(),
+      preparedDate: String(parsed.preparedDate || formatRosterDayMMDDYYYY()).trim(),
       crewGroups: groups
     };
   }
