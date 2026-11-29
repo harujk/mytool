@@ -4,7 +4,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Daily Crew Roster</title>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
   :root {
     --bg: #0f172a;
@@ -17,7 +16,6 @@
     --accent-btn: #0284c7;
     --danger-bg: rgba(239, 68, 68, 0.16);
     --danger-border: #ef4444;
-    --danger-text: #fca5a5;
     --warn-bg: rgba(245, 158, 11, 0.16);
     --warn-border: #f59e0b;
     --warn-text: #fcd34d;
@@ -60,18 +58,6 @@
     color: var(--muted);
   }
 
-  .brand .app-ver {
-    font-size: 10px;
-    color: #64748b;
-    margin-top: 1px;
-  }
-
-  .header-actions {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-
   button {
     font-family: inherit;
     border: none;
@@ -82,14 +68,6 @@
   }
 
   button:active { transform: scale(0.98); }
-
-  .btn-update {
-    background: var(--accent-btn);
-    color: #fff;
-    padding: 7px 12px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
 
   .btn-ghost {
     background: var(--surface-2);
@@ -110,7 +88,7 @@
 
   .search-bar {
     position: sticky;
-    top: 65px;
+    top: 53px;
     z-index: 25;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
@@ -186,7 +164,7 @@
   }
 
   .empty-state p {
-    margin: 0 0 18px 0;
+    margin: 0;
     color: var(--muted);
     font-size: 13px;
   }
@@ -270,154 +248,6 @@
     outline: 2px solid var(--accent);
     background: rgba(56, 189, 248, 0.2) !important;
   }
-
-  /* Modal */
-  .modal-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    background: rgba(2, 6, 23, 0.82);
-    padding: 16px;
-    overflow-y: auto;
-  }
-
-  .modal-backdrop.open {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-  }
-
-  .modal-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    width: 100%;
-    max-width: 540px;
-    padding: 16px;
-    margin-top: 20px;
-  }
-
-  .modal-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-  }
-
-  .modal-top h2 {
-    margin: 0;
-    font-size: 16px;
-  }
-
-  .photo-tips {
-    background: rgba(15, 23, 42, 0.6);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 12px;
-    margin-bottom: 12px;
-  }
-
-  .photo-tips ul {
-    margin: 6px 0 0 0;
-    padding-left: 18px;
-    color: #cbd5e1;
-  }
-
-  .photo-tips li { margin-bottom: 4px; }
-
-  .file-picker-box {
-    border: 1px dashed var(--accent);
-    border-radius: 8px;
-    padding: 12px;
-    text-align: center;
-    margin-bottom: 12px;
-    background: rgba(56, 189, 248, 0.06);
-  }
-
-  .preview-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-
-  .preview-item {
-    position: relative;
-    border-radius: 6px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    aspect-ratio: 3 / 4;
-    background: #0f172a;
-  }
-
-  .preview-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .preview-tag {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(15, 23, 42, 0.85);
-    font-size: 10px;
-    text-align: center;
-    padding: 2px;
-  }
-
-  .error-box {
-    display: none;
-    background: var(--danger-bg);
-    border: 1px solid var(--danger-border);
-    color: var(--danger-text);
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 12px;
-    margin-bottom: 12px;
-  }
-
-  .error-box.open { display: block; }
-
-  .progress-box {
-    display: none;
-    font-size: 12px;
-    color: var(--accent);
-    background: rgba(15, 23, 42, 0.7);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    margin-bottom: 12px;
-  }
-
-  .progress-box.open { display: block; }
-
-  .btn-primary {
-    width: 100%;
-    background: var(--accent-btn);
-    color: #fff;
-    padding: 11px;
-    font-size: 14px;
-    margin-bottom: 10px;
-  }
-
-  .btn-primary:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  .helper-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 8px;
-    padding-top: 10px;
-    border-top: 1px solid var(--border);
-  }
 </style>
 </head>
 <body>
@@ -426,15 +256,11 @@
   <div class="brand">
     <h1>Daily Crew Roster</h1>
     <div class="meta" id="rosterMeta">Empty • Resets daily</div>
-    <div class="app-ver" id="appVersionInfo">Last Updated: 2026-11-28 21:15 EST</div>
-  </div>
-  <div class="header-actions">
-    <button class="btn-update" id="openUpdateBtn">Update</button>
   </div>
 </header>
 
 <div class="disclaimer-banner">
-  Warning: Roster data may be inaccurate or outdated due to photo OCR or mid-shift changes. Always verify against the posted wall sheet.
+  Warning: Roster data may be inaccurate or outdated due to manual updates or mid-shift changes. Always verify against the posted wall sheet.
 </div>
 
 <div class="search-bar">
@@ -453,224 +279,33 @@
 
 <main id="rosterContainer"></main>
 
-<!-- Update Modal -->
-<div class="modal-backdrop" id="updateModal">
-  <div class="modal-card">
-    <div class="modal-top">
-      <h2>Update Daily Roster</h2>
-      <button class="btn-ghost" id="closeModalBtn">Close</button>
-    </div>
-
-    <div class="photo-tips">
-      <strong>Photo Tips Before You Upload:</strong>
-      <ul>
-        <li>Select <strong>all pages</strong> of today's roster—do not upload only part of the sheets or skip pages in between.</li>
-        <li>Capture the <strong>main roster lines</strong> clearly and keep the sheet <strong>level/straight</strong>.</li>
-        <li>Hold steady and avoid glare or heavy shadows so text reads cleanly.</li>
-      </ul>
-    </div>
-
-    <div class="file-picker-box">
-      <input type="file" id="photoInput" accept="image/*" multiple />
-      <div class="search-hint">Select all roster photos from your iPhone Photos library.</div>
-    </div>
-
-    <div class="preview-grid" id="previewGrid"></div>
-
-    <div class="error-box" id="errorBox"></div>
-    <div class="progress-box" id="progressBox"></div>
-
-    <button class="btn-primary" id="verifyUploadBtn" disabled>Verify &amp; Update Roster</button>
-
-    <div class="helper-actions">
-      <button class="btn-ghost" id="loadSampleBtn">Load Today's Sample</button>
-      <button class="btn-ghost" id="clearDataBtn">Clear Data</button>
-    </div>
-  </div>
-</div>
-
 <script>
 (function () {
   const STORAGE_KEY = "daily_crew_roster_v1";
-
-  const SAMPLE_DATA = {
-    preparedDate: formatTodayMMDDYYYY(),
-    crewGroups: [
-      {
-        crew: "CLEAN_CR01",
-        members: [
-          { time: "21:00-05:00", empId: "215462", name: "ANDRES, PATRICK", isLead: true },
-          { time: "21:00-05:00", empId: "241421", name: "PALMER, DELMA", isLead: false },
-          { time: "21:00-05:00", empId: "244502", name: "PASCUA, AMPHIE", isLead: false },
-          { time: "21:00-05:00", empId: "245285", name: "PHILLIP, NATALIE", isLead: false },
-          { time: "21:00-05:00", empId: "248480", name: "IM, SOO YEON", isLead: false },
-          { time: "21:00-05:00", empId: "250110", name: "LILA, SHAMAZ", isLead: false }
-        ]
-      },
-      {
-        crew: "CLEAN_CR02",
-        members: [
-          { time: "21:00-05:00", empId: "212333", name: "FABRICANTE, AMY", isLead: true },
-          { time: "21:00-05:00", empId: "069912", name: "OLIGARIO, ARNEL", isLead: false },
-          { time: "21:00-05:00", empId: "204575", name: "LAPITAN, MARIANNE", isLead: false },
-          { time: "21:00-05:00", empId: "206251", name: "MASTALLI, CARMEN", isLead: false },
-          { time: "21:00-05:00", empId: "248602", name: "YOO, BRIAN", isLead: false }
-        ]
-      },
-      {
-        crew: "CLEAN_CR03",
-        members: [
-          { time: "21:00-05:00", empId: "216671", name: "SAIDAWI, LINDA", isLead: true },
-          { time: "21:00-05:00", empId: "230946", name: "WATERMAN, QUONICO", isLead: false },
-          { time: "21:00-05:00", empId: "257499", name: "SINNO, MONA", isLead: false },
-          { time: "21:00-05:00", empId: "239567", name: "GONDAL, ATTIYA", isLead: false },
-          { time: "21:00-05:00", empId: "269962", name: "REDUYA, JENNY", isLead: false },
-          { time: "21:00-05:00", empId: "270270", name: "CHO, JASON", isLead: false }
-        ]
-      },
-      {
-        crew: "CLEAN_CR04",
-        members: [
-          { time: "21:00-05:00", empId: "216538", name: "LALATA, ANA LIZA", isLead: true },
-          { time: "21:00-05:00", empId: "222778", name: "MONGALO, YUMI", isLead: false },
-          { time: "21:00-05:00", empId: "253187", name: "THORPE, ANTHONY", isLead: false },
-          { time: "21:00-05:00", empId: "254152", name: "WILLIS, TRACYANN", isLead: false },
-          { time: "21:00-05:00", empId: "256712", name: "SONG, ERIC", isLead: false },
-          { time: "21:00-05:00", empId: "257523", name: "SANTOS, ROY", isLead: false }
-        ]
-      },
-      {
-        crew: "CLEAN_CR17",
-        members: [
-          { time: "06:00-14:00", empId: "213067", name: "TALWAR, ARCHANA", isLead: true },
-          { time: "06:00-14:00", empId: "253622", name: "BISSONAUTH, NEIL", isLead: false },
-          { time: "06:00-14:00", empId: "269551", name: "GILL, KARAMJIT", isLead: false }
-        ]
-      },
-      {
-        crew: "CLEAN_CR18",
-        members: [
-          { time: "05:30-13:30", empId: "222767", name: "FITZPATRICK, HYA", isLead: true },
-          { time: "06:00-14:00", empId: "205963", name: "JAYAKODY ARACHCHIGE DON, TILAK", isLead: false },
-          { time: "06:00-14:00", empId: "227787", name: "GILL, KANWALJIT GILL", isLead: false },
-          { time: "06:00-14:00", empId: "231079", name: "GADE, KIKI", isLead: false },
-          { time: "06:00-14:00", empId: "245803", name: "GONZALEZ, DAILET", isLead: false }
-        ]
-      },
-      {
-        crew: "OVERNIGHT_CR05",
-        members: [
-          { time: "21:30-05:30", empId: "216822", name: "DEGUZMAN, CORAZON", isLead: true },
-          { time: "21:30-05:30", empId: "228824", name: "BROWN, CAMISHA", isLead: false },
-          { time: "21:30-05:30", empId: "256615", name: "SAINI, RAJNI", isLead: false },
-          { time: "21:30-05:30", empId: "256708", name: "KAUR, BALJIT", isLead: false },
-          { time: "21:30-05:30", empId: "256905", name: "BASSI, HARPREET", isLead: false },
-          { time: "21:30-05:30", empId: "256906", name: "TAGUIBAO, ELGIN", isLead: false }
-        ]
-      },
-      {
-        crew: "RLF_CSCA",
-        members: [
-          { time: "13:30-21:30", empId: "227392", name: "MROCZKOWSKA, KASIA", isLead: true },
-          { time: "12:00-22:40", empId: "251619", name: "LEE, JANICE", isLead: false },
-          { time: "13:00-21:00", empId: "250068", name: "VIEIRA, BELA", isLead: false },
-          { time: "13:00-22:20", empId: "248345", name: "CABANATAN, MENELITO", isLead: false }
-        ]
-      }
-    ]
-  };
 
   let state = {
     roster: null,
     searchMode: null
   };
-  let selectedFiles = [];
 
   const rosterContainer = document.getElementById("rosterContainer");
   const rosterMeta = document.getElementById("rosterMeta");
   const searchPanel = document.getElementById("searchPanel");
   const searchInput = document.getElementById("searchInput");
   const searchHint = document.getElementById("searchHint");
-  const updateModal = document.getElementById("updateModal");
-  const photoInput = document.getElementById("photoInput");
-  const previewGrid = document.getElementById("previewGrid");
-  const errorBox = document.getElementById("errorBox");
-  const progressBox = document.getElementById("progressBox");
-  const verifyUploadBtn = document.getElementById("verifyUploadBtn");
 
   function getTodayKey() {
     const now = new Date();
     const y = now.getFullYear();
     const m = String(now.getMonth() + 1).padStart(2, "0");
     const d = String(now.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
-  }
-
-  function formatTodayMMDDYYYY() {
-    const now = new Date();
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const d = String(now.getDate()).padStart(2, "0");
-    const y = now.getFullYear();
-    return `${m}/${d}/${y}`;
-  }
-
-  function loadRosterFromStorage() {
-    const todayKey = getTodayKey();
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (parsed.dateKey !== todayKey) {
-        localStorage.removeItem(STORAGE_KEY);
-        return null;
-      }
-      return parsed.data;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function saveRosterToStorage(data) {
-    const payload = {
-      dateKey: getTodayKey(),
-      data: data
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-  }
-
-  function sortCrewGroups(groups) {
-    return [...groups].sort((a, b) => {
-      const aClean = /^CLEAN_CR(\d+)/i.exec(a.crew);
-      const bClean = /^CLEAN_CR(\d+)/i.exec(b.crew);
-      if (aClean && bClean) {
-        return parseInt(aClean[1], 10) - parseInt(bClean[1], 10);
-      }
-      if (aClean) return -1;
-      if (bClean) return 1;
-      return a.crew.localeCompare(b.crew);
-    });
-  }
-
-  function normalizeCrewMembers(members) {
-    return [...members].sort((a, b) => {
-      if (a.isLead === b.isLead) return 0;
-      return a.isLead ? -1 : 1;
-    });
-  }
-
-  function renderRoster() {
-    const todayKey = getTodayKey();
-    if (!state.roster || !Array.isArray(state.roster.crewGroups) || state.roster.crewGroups.length === 0) {
-      rosterMeta.textContent = `${todayKey} • Empty`;
+    return `${y}-${m}-${d}`; }  function loadRosterFromStorage() { const todayKey = getTodayKey(); try { const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return null; const parsed = JSON.parse(raw); if (parsed.dateKey !== todayKey) { localStorage.removeItem(STORAGE_KEY); return null; } return parsed.data; } catch (_) { return null; } }  function sortCrewGroups(groups) { return [...groups].sort((a, b) => { const aClean = /^CLEAN_CR(\d+)/i.exec(a.crew); const bClean = /^CLEAN_CR(\d+)/i.exec(b.crew); if (aClean && bClean) { return parseInt(aClean[1], 10) - parseInt(bClean[1], 10); } if (aClean) return -1; if (bClean) return 1; return a.crew.localeCompare(b.crew); }); }  function normalizeCrewMembers(members) { return [...members].sort((a, b) => { if (a.isLead === b.isLead) return 0; return a.isLead ? -1 : 1; }); }  function renderRoster() { const todayKey = getTodayKey(); if (!state.roster \vert{}\vert{} !Array.isArray(state.roster.crewGroups) \vert{}\vert{} state.roster.crewGroups.length === 0) { rosterMeta.textContent = `${todayKey} • Empty`;
       rosterContainer.innerHTML = `
         <div class="empty-state">
-          <h2>No Roster Uploaded Yet</h2>
-          <p>Tap <strong>Update</strong> at the top right to upload all of today's printed roster photos.</p>
-          <button class="btn-update" id="emptyUpdateBtn">Update Roster</button>
+          <h2>No Roster Posted Yet</h2>
+          <p>Today's roster has not been updated yet. Check back shortly or verify the wall sheet.</p>
         </div>
       `;
-      const emptyBtn = document.getElementById("emptyUpdateBtn");
-      if (emptyBtn) emptyBtn.addEventListener("click", openModal);
       return;
     }
 
@@ -679,7 +314,7 @@
       members: normalizeCrewMembers(g.members || [])
     }));
 
-    rosterMeta.textContent = `${todayKey} • Updated ${state.roster.preparedDate || todayKey}`;
+    rosterMeta.textContent = `${todayKey} • Prepared ${state.roster.preparedDate || todayKey}`;
 
     rosterContainer.innerHTML = sortedGroups.map(group => {
       const safeCrew = escapeAttr(group.crew);
@@ -721,7 +356,6 @@
     return escapeHtml(str).replace(/'/g, "&#39;");
   }
 
-  /* Search jump logic */
   document.querySelectorAll(".search-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const mode = btn.getAttribute("data-mode");
@@ -792,308 +426,6 @@
       targetEl.classList.add("highlight-pulse");
       setTimeout(() => targetEl.classList.remove("highlight-pulse"), 1400);
     }
-  });
-
-  /* Modal & Upload */
-  function openModal() {
-    clearErrors();
-    updateModal.classList.add("open");
-  }
-
-  function closeModal() {
-    updateModal.classList.remove("open");
-  }
-
-  document.getElementById("openUpdateBtn").addEventListener("click", openModal);
-  document.getElementById("closeModalBtn").addEventListener("click", closeModal);
-
-  photoInput.addEventListener("change", (e) => {
-    clearErrors();
-    selectedFiles = Array.from(e.target.files || []);
-    renderPreviews();
-    verifyUploadBtn.disabled = selectedFiles.length === 0;
-  });
-
-  function renderPreviews() {
-    previewGrid.innerHTML = "";
-    selectedFiles.forEach((file, idx) => {
-      const url = URL.createObjectURL(file);
-      const div = document.createElement("div");
-      div.className = "preview-item";
-      div.innerHTML = `<img src="${url}" alt="Photo ${idx + 1}" /><div class="preview-tag">#${idx + 1}</div>`;
-      previewGrid.appendChild(div);
-    });
-  }
-
-  function showError(msg) {
-    errorBox.textContent = msg;
-    errorBox.classList.add("open");
-  }
-
-  function clearErrors() {
-    errorBox.textContent = "";
-    errorBox.classList.remove("open");
-  }
-
-  function setProgress(text) {
-    if (!text) {
-      progressBox.textContent = "";
-      progressBox.classList.remove("open");
-    } else {
-      progressBox.textContent = text;
-      progressBox.classList.add("open");
-    }
-  }
-
-  /* Browser-only OCR preprocessing & parsing (Tesseract.js) */
-  function fileToImage(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = reader.result;
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
-
-  function cropToCanvas(img, sxRatio, syRatio, swRatio, shRatio, targetWidth) {
-    const sx = Math.max(0, Math.floor(img.width * sxRatio));
-    const sy = Math.max(0, Math.floor(img.height * syRatio));
-    const sw = Math.min(img.width - sx, Math.floor(img.width * swRatio));
-    const sh = Math.min(img.height - sy, Math.floor(img.height * shRatio));
-
-    const scale = targetWidth / Math.max(1, sw);
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.floor(sw * scale);
-    canvas.height = Math.floor(sh * scale);
-
-    const ctx = canvas.getContext("2d");
-    ctx.filter = "grayscale(100%) contrast(165%) brightness(105%)";
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-    return canvas;
-  }
-
-  function fixDigits(str) {
-    return String(str || "")
-      .replace(/[OoQD]/g, "0")
-      .replace(/[Il|]/g, "1")
-      .replace(/S/g, "5")
-      .replace(/B/g, "8");
-  }
-
-  function isValidTimeRange(timeStr) {
-    const m = /^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/.exec(timeStr);
-    if (!m) return false;
-    const h1 = parseInt(m[1], 10), min1 = parseInt(m[2], 10);
-    const h2 = parseInt(m[3], 10), min2 = parseInt(m[4], 10);
-    return h1 >= 0 && h1 <= 23 && min1 >= 0 && min1 <= 59 && h2 >= 0 && h2 <= 23 && min2 >= 0 && min2 <= 59;
-  }
-
-  function cleanEmployeeName(rawName) {
-    let name = String(rawName || "")
-      .replace(/\bN:\s*[A-Za-z0-9]+\b/gi, " ")
-      .replace(/\b(FT_R|FT|PT)\b/gi, " ")
-      .replace(/[®©™@*#]/g, " ")
-      .replace(/[-—–_=+~`\\|<>]+/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-
-    if (name.includes(",")) {
-      const parts = name.split(",");
-      const last = parts[0].replace(/[^A-Za-z\s'-]/g, "").trim();
-      const firstTokens = (parts[1] || "")
-        .replace(/[^A-Za-z\s'-]/g, " ")
-        .trim()
-        .split(/\s+/)
-        .filter(tok => /^[A-Za-z'-]{1,15}$/.test(tok))
-        .slice(0, 2);
-      if (last.length >= 2) {
-        name = firstTokens.length ? `${last.toUpperCase()}, ${firstTokens.join(" ").toUpperCase()}` : last.toUpperCase();
-      }
-    } else {
-      const tokens = name
-        .replace(/[^A-Za-z\s'-]/g, " ")
-        .trim()
-        .split(/\s+/)
-        .filter(tok => /^[A-Za-z'-]{2,15}$/.test(tok))
-        .slice(0, 3);
-      name = tokens.join(" ").toUpperCase();
-    }
-
-    if (name.length < 2 || name.length > 42 || !/[A-Z]{2}/.test(name)) {
-      return "";
-    }
-    return name;
-  }
-
-  function parseRosterText(leftText) {
-    const lines = leftText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    const crewMap = new Map();
-    let currentCrew = null;
-
-    const headerRegex = /\b((?:CLEAN_CR\d+|OVERNIGHT_CR\d+|RLF_CSCA|RCVRY_CR\d+|SEAT_COVER|SECURITY|TRUCK|DETAILING|RECOVERY|STI|AF|OUT_OF_PLAN)(?:@LCSCA)?)\b/i;
-
-    for (const line of lines) {
-      const upper = line.toUpperCase();
-      if (
-        upper.includes("QUALIFICATIONS") ||
-        upper.includes("REMARKS") ||
-        upper.includes("SUJET") ||
-        upper.includes("MODIFICATIONS") ||
-        upper.includes("SUBJECT TO CHANGE") ||
-        upper.includes("DAILY ROSTER") ||
-        upper.includes("PREPARED ON") ||
-        upper.startsWith("PAGE ")
-      ) {
-        continue;
-      }
-
-      const crewMatch = headerRegex.exec(line);
-      if (crewMatch) {
-        const rawHeader = crewMatch[1].toUpperCase();
-        const isLeadHeader = rawHeader.includes("@LCSCA") || rawHeader.includes("_CSCA");
-        const baseCrew = rawHeader.replace(/@LCSCA$/i, "");
-        if (!crewMap.has(baseCrew)) {
-          crewMap.set(baseCrew, { crew: baseCrew, members: [] });
-        }
-        currentCrew = { baseCrew, isLeadHeader };
-        continue;
-      }
-
-      const timeMatch = /(\d{2}[:.]\d{2}\s*-\s*\d{2}[:.]\d{2})/.exec(line);
-      if (timeMatch && currentCrew) {
-        const timeStr = fixDigits(timeMatch[1]).replace(/\./g, ":").replace(/\s+/g, "");
-        if (!isValidTimeRange(timeStr)) continue;
-
-        const afterTime = line.slice(timeMatch.index + timeMatch[0].length).trim();
-        const empMatch = /\b([A-Za-z0-9]{6})\b/.exec(afterTime);
-        if (empMatch) {
-          const empId = fixDigits(empMatch[1]);
-          if (/^\d{6}$/.test(empId)) {
-            const rawNamePart = afterTime.slice(empMatch.index + empMatch[0].length).trim();
-            const cleanName = cleanEmployeeName(rawNamePart);
-            if (cleanName) {
-              crewMap.get(currentCrew.baseCrew).members.push({
-                time: timeStr,
-                empId,
-                name: cleanName,
-                isLead: currentCrew.isLeadHeader
-              });
-            }
-          }
-        }
-      }
-    }
-
-    return {
-      crewGroups: Array.from(crewMap.values())
-    };
-  }
-
-  verifyUploadBtn.addEventListener("click", async () => {
-    if (!selectedFiles.length) return;
-    clearErrors();
-    verifyUploadBtn.disabled = true;
-
-    const todayStr = formatTodayMMDDYYYY();
-    const parsedPages = [];
-
-    try {
-      setProgress("Initializing local OCR engine...");
-      const worker = await Tesseract.createWorker("eng");
-
-      for (let i = 0; i < selectedFiles.length; i++) {
-        const file = selectedFiles[i];
-        setProgress(`Scanning photo ${i + 1} of ${selectedFiles.length} (${file.name})...`);
-        const img = await fileToImage(file);
-
-        const leftCanvas = cropToCanvas(img, 0.0, 0.12, 0.48, 0.86, 1200);
-        const leftRes = await worker.recognize(leftCanvas);
-
-        const pageData = parseRosterText(leftRes.data.text || "");
-        parsedPages.push({
-          orderIndex: i + 1,
-          fileName: file.name,
-          ...pageData
-        });
-      }
-
-      await worker.terminate();
-      setProgress("Merging roster entries...");
-
-      const totalCrewEntries = parsedPages.reduce((sum, p) => sum + p.crewGroups.length, 0);
-      if (totalCrewEntries === 0) {
-        throw new Error("Could not read any roster crew lines. Please retake with better lighting and focus.");
-      }
-
-      /* Merge by crew; allow same employee across different shifts (empId + time) */
-      const mergedMap = new Map();
-      for (const p of parsedPages) {
-        for (const g of p.crewGroups) {
-          if (!mergedMap.has(g.crew)) {
-            mergedMap.set(g.crew, { crew: g.crew, members: [] });
-          }
-          const target = mergedMap.get(g.crew);
-          for (const m of g.members) {
-            const exists = target.members.some(x => x.empId === m.empId && x.time === m.time);
-            if (!exists) {
-              target.members.push(m);
-            } else if (m.isLead) {
-              const existing = target.members.find(x => x.empId === m.empId && x.time === m.time);
-              if (existing) existing.isLead = true;
-            }
-          }
-        }
-      }
-
-      const finalRoster = {
-        preparedDate: todayStr,
-        crewGroups: Array.from(mergedMap.values())
-      };
-
-      state.roster = finalRoster;
-      saveRosterToStorage(finalRoster);
-      renderRoster();
-      setProgress("");
-      closeModal();
-      photoInput.value = "";
-      selectedFiles = [];
-      previewGrid.innerHTML = "";
-    } catch (err) {
-      setProgress("");
-      showError(err.message || "Update failed. Existing roster data was kept unchanged.");
-    } finally {
-      verifyUploadBtn.disabled = selectedFiles.length === 0;
-    }
-  });
-
-  document.getElementById("loadSampleBtn").addEventListener("click", () => {
-    clearErrors();
-    setProgress("");
-    const sampleCopy = {
-      ...SAMPLE_DATA,
-      preparedDate: formatTodayMMDDYYYY()
-    };
-    state.roster = sampleCopy;
-    saveRosterToStorage(sampleCopy);
-    renderRoster();
-    closeModal();
-  });
-
-  document.getElementById("clearDataBtn").addEventListener("click", () => {
-    clearErrors();
-    setProgress("");
-    localStorage.removeItem(STORAGE_KEY);
-    state.roster = null;
-    selectedFiles = [];
-    photoInput.value = "";
-    previewGrid.innerHTML = "";
-    verifyUploadBtn.disabled = true;
-    renderRoster();
   });
 
   function initApp() {
