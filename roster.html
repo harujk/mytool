@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
 <title>Daily Crew Roster</title>
 <style>
   :root {
@@ -34,6 +35,86 @@
     background: var(--bg);
     color: var(--text);
     line-height: 1.4;
+  }
+
+  body.locked {
+    overflow: hidden;
+  }
+
+  /* Password Gate Screen */
+  .gate-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .gate-screen.hidden {
+    display: none;
+  }
+
+  .gate-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 18px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .gate-card h2 {
+    margin: 0 0 6px 0;
+    font-size: 18px;
+  }
+
+  .gate-card p {
+    margin: 0 0 14px 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .gate-input {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 12px;
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+
+  .gate-btn {
+    width: 100%;
+    background: var(--accent-btn);
+    color: #fff;
+    padding: 11px 14px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+
+  .gate-err {
+    display: none;
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: var(--danger-text);
+  }
+
+  .gate-err.show {
+    display: block;
+  }
+
+  .app-shell.hidden {
+    display: none;
   }
 
   header {
@@ -450,55 +531,75 @@
   }
 </style>
 </head>
-<body>
+<body class="locked">
 
-<header>
-  <div class="brand">
-    <h1>Daily Crew Roster</h1>
-    <div class="meta" id="rosterMeta">Empty • Resets at 02:00</div>
-  </div>
-</header>
-
-<div class="disclaimer-banner">
-  CAUTION: ALL CREW ASSIGNMENTS ARE <strong>SUBJECT TO CHANGE</strong> AT ANY TIME. THIS PAGE IS FOR QUICK REFERENCE ONLY — <strong>ALWAYS CHECK THE OFFICIAL SYSTEM</strong> OR POSTED WALL ROSTER BEFORE REPORTING.
+<!-- Password Gate -->
+<div class="gate-screen" id="gateScreen">
+  <form class="gate-card" id="gateForm">
+    <h2>Roster Access</h2>
+    <p>Enter password to view daily crew assignments.</p>
+    <input
+      type="password"
+      class="gate-input"
+      id="gatePasswordInput"
+      placeholder="Password"
+      autocomplete="current-password"
+      required
+    />
+    <button type="submit" class="gate-btn">Unlock</button>
+    <div class="gate-err" id="gateErr">Incorrect password.</div>
+  </form>
 </div>
 
-<div class="search-bar">
-  <button class="search-btn" data-mode="crew" id="btnSearchCrew">Crew</button>
-  <button class="search-btn" data-mode="emp" id="btnSearchEmp">Emp #</button>
-  <button class="search-btn" data-mode="name" id="btnSearchName">Name</button>
-</div>
-
-<div class="search-panel" id="searchPanel">
-  <div class="search-row">
-    <select class="search-select" id="crewSelect" style="display:none;"></select>
-    <input type="text" class="search-input" id="searchInput" placeholder="" autocomplete="off" />
-    <button class="btn-ghost" id="searchClearBtn">Clear</button>
-  </div>
-  <div class="search-hint" id="searchHint"></div>
-</div>
-
-<main id="rosterContainer"></main>
-
-<div class="hidden-footer">
-  <button type="button" class="btn-hidden-action btn-hidden-reset" id="holdResetBtn" aria-label="Hold to reset roster">reset</button>
-  <button type="button" class="btn-hidden-action" id="openUpdateBtn" aria-label="Update roster">update</button>
-</div>
-
-<div class="modal-backdrop" id="updateModal">
-  <div class="modal-card">
-    <div class="modal-top">
-      <h2>Roster Update</h2>
-      <button class="btn-ghost" id="closeModalBtn">Close</button>
+<div class="app-shell hidden" id="appShell">
+  <header>
+    <div class="brand">
+      <h1>Daily Crew Roster</h1>
+      <div class="meta" id="rosterMeta">Empty • Resets at 02:00</div>
     </div>
+    <button type="button" class="btn-ghost" id="lockBtn">Lock</button>
+  </header>
 
-    <div class="section-box">
-      <h3>1. Copy AI Prompt</h3>
-      <ol class="steps">
-        <li>Copy the prompt below and upload today's roster photos into Gemini or another AI.</li>
-        <li>Updates within 10 min append to matching crews; updates after 10 min replace those crews. Full reset at 02:00 AM.</li>
-      </ol>
-      <div class="prompt-box" id="promptText">---
+  <div class="disclaimer-banner">
+    CAUTION: ALL CREW ASSIGNMENTS ARE <strong>SUBJECT TO CHANGE</strong> AT ANY TIME. THIS PAGE IS FOR QUICK REFERENCE ONLY — <strong>ALWAYS CHECK THE OFFICIAL SYSTEM</strong> OR POSTED WALL ROSTER BEFORE REPORTING.
+  </div>
+
+  <div class="search-bar">
+    <button class="search-btn" data-mode="crew" id="btnSearchCrew">Crew</button>
+    <button class="search-btn" data-mode="emp" id="btnSearchEmp">Emp #</button>
+    <button class="search-btn" data-mode="name" id="btnSearchName">Name</button>
+  </div>
+
+  <div class="search-panel" id="searchPanel">
+    <div class="search-row">
+      <select class="search-select" id="crewSelect" style="display:none;"></select>
+      <input type="text" class="search-input" id="searchInput" placeholder="" autocomplete="off" />
+      <button class="btn-ghost" id="searchClearBtn">Clear</button>
+    </div>
+    <div class="search-hint" id="searchHint"></div>
+  </div>
+
+  <main id="rosterContainer"></main>
+
+  <div class="hidden-footer">
+    <button type="button" class="btn-hidden-action btn-hidden-reset" id="holdResetBtn" aria-label="Hold to reset roster">reset</button>
+    <button type="button" class="btn-hidden-action" id="openUpdateBtn" aria-label="Update roster">update</button>
+  </div>
+
+  <div class="modal-backdrop" id="updateModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h2>Roster Update</h2>
+        <button class="btn-ghost" id="closeModalBtn">Close</button>
+      </div>
+
+      <div class="section-box">
+        <h3>1. Copy AI Prompt</h3>
+        <ol class="steps">
+          <li>Copy the prompt below and upload today's roster photos into Gemini or another AI.</li>
+          <li>Updates within 10 min append to matching crews; updates after 10 min replace those crews. Full reset at 02:00 AM.</li>
+        </ol>
+        <div class="prompt-box" id="promptText">---
 name: crew-roster-extractor
 description: Extract crew rosters from photos or scanned sheets and output strictly formatted JSON. Use when the user uploads roster images or asks to extract crew schedules, shifts, employee IDs, or @LCSCA lead assignments into JSON.
 ---
@@ -532,27 +633,31 @@ Extract structured crew roster data from photos or scanned schedule pages and re
 
   - **Multi-page Continuity:** A crew group (such as `CLEAN_CR23`, `CLEAN_CR41`, `DETAILING`, `SECURITY`, or `TRUCK`) may span across the bottom of one photo and the top of the next photo. Combine all members belonging to the same crew under a single crew object in `crewGroups`.
   - **Standalone `@LCSCA` Crews:** If an `@LCSCA` section appears without a preceding regular section on the page (such as `RLF@LCSCA`), still strip `@LCSCA` for the `crew` name (`"RLF"`) and mark its members with `"isLead": true`.</div>
-      <button type="button" class="btn-copy" id="copyPromptBtn">Copy AI Prompt</button>
-    </div>
-
-    <div class="section-box">
-      <h3>2. Paste Roster JSON Text</h3>
-      <textarea id="jsonInput" placeholder="Paste roster JSON here..."></textarea>
-
-      <div class="btn-row">
-        <button type="button" class="btn-apply" id="applyBtn">Apply Crew Update</button>
-        <button type="button" class="btn-clear" id="clearTextBtn">Clear Box</button>
+        <button type="button" class="btn-copy" id="copyPromptBtn">Copy AI Prompt</button>
       </div>
 
-      <div class="msg-box" id="msgBox"></div>
-    </div>
+      <div class="section-box">
+        <h3>2. Paste Roster JSON Text</h3>
+        <textarea id="jsonInput" placeholder="Paste roster JSON here..."></textarea>
 
-    <div class="build-note">App Build: 2026-12-03 05:23 EST • Firebase Shared</div>
+        <div class="btn-row">
+          <button type="button" class="btn-apply" id="applyBtn">Apply Crew Update</button>
+          <button type="button" class="btn-clear" id="clearTextBtn">Clear Box</button>
+        </div>
+
+        <div class="msg-box" id="msgBox"></div>
+      </div>
+
+      <div class="build-note">App Build: 2026-12-03 06:19 EST • Protected Shared</div>
+    </div>
   </div>
 </div>
 
 <script>
 (function () {
+  const ACCESS_PASSWORD = "acroster";
+  const AUTH_SESSION_KEY = "daily_crew_roster_unlocked_v1";
+
   const FIREBASE_DB_URL = "https://roster-6e7bd-default-rtdb.firebaseio.com";
   const DB_NODE_PATH = "/daily_crew_roster_v1.json";
   const CACHE_KEY = "daily_crew_roster_v1_cache";
@@ -564,8 +669,16 @@ Extract structured crew roster data from photos or scanned schedule pages and re
   let state = {
     roster: null,
     updatedAtTs: null,
-    searchMode: null
+    searchMode: null,
+    syncStarted: false
   };
+
+  const gateScreen = document.getElementById("gateScreen");
+  const gateForm = document.getElementById("gateForm");
+  const gatePasswordInput = document.getElementById("gatePasswordInput");
+  const gateErr = document.getElementById("gateErr");
+  const appShell = document.getElementById("appShell");
+  const lockBtn = document.getElementById("lockBtn");
 
   const rosterContainer = document.getElementById("rosterContainer");
   const rosterMeta = document.getElementById("rosterMeta");
@@ -584,6 +697,49 @@ Extract structured crew roster data from photos or scanned schedule pages and re
   const applyBtn = document.getElementById("applyBtn");
   const clearTextBtn = document.getElementById("clearTextBtn");
   const msgBox = document.getElementById("msgBox");
+
+  function setUnlocked(unlocked) {
+    if (unlocked) {
+      try { sessionStorage.setItem(AUTH_SESSION_KEY, "1"); } catch (_) {}
+      document.body.classList.remove("locked");
+      gateScreen.classList.add("hidden");
+      appShell.classList.remove("hidden");
+      gateErr.classList.remove("show");
+      startRosterSyncOnce();
+      syncLatestRoster();
+    } else {
+      try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
+      document.body.classList.add("locked");
+      appShell.classList.add("hidden");
+      gateScreen.classList.remove("hidden");
+      gatePasswordInput.value = "";
+      gateErr.classList.remove("show");
+      setTimeout(() => gatePasswordInput.focus(), 50);
+    }
+  }
+
+  function isSessionUnlocked() {
+    try {
+      return sessionStorage.getItem(AUTH_SESSION_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  gateForm.addEventListener("submit", e => {
+    e.preventDefault();
+    const entered = gatePasswordInput.value;
+    if (entered === ACCESS_PASSWORD) {
+      setUnlocked(true);
+    } else {
+      gateErr.classList.add("show");
+      gatePasswordInput.select();
+    }
+  });
+
+  lockBtn.addEventListener("click", () => {
+    setUnlocked(false);
+  });
 
   function getDbEndpoint() {
     return FIREBASE_DB_URL.replace(/\/+$/, "") + DB_NODE_PATH;
@@ -1193,18 +1349,29 @@ Extract structured crew roster data from photos or scanned schedule pages and re
     jsonInput.focus();
   });
 
-  function initApp() {
-    syncLatestRoster();
+  function startRosterSyncOnce() {
+    if (state.syncStarted) return;
+    state.syncStarted = true;
 
     setInterval(() => {
-      syncLatestRoster();
+      if (isSessionUnlocked()) {
+        syncLatestRoster();
+      }
     }, 30000);
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
+      if (!document.hidden && isSessionUnlocked()) {
         syncLatestRoster();
       }
     });
+  }
+
+  function initApp() {
+    if (isSessionUnlocked()) {
+      setUnlocked(true);
+    } else {
+      setUnlocked(false);
+    }
   }
 
   initApp();
