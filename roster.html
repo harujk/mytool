@@ -599,40 +599,21 @@
           <li>Copy the prompt below and upload today's roster photos into Gemini or another AI.</li>
           <li>Updates within 10 min append to matching crews; updates after 10 min replace those crews. Full reset at 02:00 AM.</li>
         </ol>
-        <div class="prompt-box" id="promptText">---
-name: crew-roster-extractor
-description: Extract crew rosters from photos or scanned sheets and output strictly formatted JSON. Use when the user uploads roster images or asks to extract crew schedules, shifts, employee IDs, or @LCSCA lead assignments into JSON.
----
+        <div class="prompt-box" id="promptText">Extract structured crew roster data from the uploaded roster photos and output ONLY a valid, minified single-line JSON object inside a ```json code block. Do not include any explanations, markdown prose, or extra line breaks.
 
-# Crew Roster Extractor
+Target JSON format:
+{"preparedDate":"MM/DD/YYYY","crewGroups":[{"crew":"CREW_NAME","members":[{"time":"HH:MM-HH:MM","empId":"000000","name":"LAST, FIRST","isLead":false}]}]}
 
-Extract structured crew roster data from photos or scanned schedule pages and return valid JSON text inside a code block for easy copying, with no extra commentary.
-
-## When to Use
-
-  - The user uploads one or more photos or scans of a daily crew roster or shift sheet.
-  - The user asks to extract crew groups, shifts, employee IDs, names, and lead statuses into JSON.
-  - The user uploads additional roster photos in immediate follow-up turns after hitting an image upload limit, expecting the new data to be merged with the previous JSON output.
-
-## Extraction Rules
-
-1.  **Output Format & Mobile-Friendly Layout:** Output ONLY a valid JSON object inside a fenced code block (` ```json ... ``` `) with no extra prose, explanations, or surrounding commentary. Keep line breaks minimal and place each member object on a single compact line (e.g., `{"time": "...", "empId": "...", "name": "...", "isLead": false}`) so long outputs stay concise and easy to copy on mobile devices like iPhone.
-2.  **Prepared Date:** Extract the `preparedDate` from the footer or header (e.g., `Prepared on 11/28/2026 ...` -> `"11/28/2026"`).
-3.  **Merge `@LCSCA` Lead Sections:** Merge any `@LCSCA` lead sub-section into its corresponding base crew group (for example, `CLEAN_CR24@LCSCA` merges into `CLEAN_CR24`, and `RLF@LCSCA` merges into `RLF`). Set `"isLead": true` ONLY for rows originating from an `@LCSCA` section, and `"isLead": false` for regular crew rows.
-4.  **Normalize `RLF_CSCA`:** Treat `RLF_CSCA` as crew `"RLF"`, and do NOT mark `RLF_CSCA` members as leads (`"isLead": false`) unless they explicitly appear in an `@LCSCA` section.
-5.  **Preserve Multiple Shifts:** Keep multiple shift rows for the same employee as separate member entries rather than deduplicating or merging them.
-6.  **Preserve Identifiers:** Keep leading zeros on `empId` strings (e.g., `"014949"`), exact 24-hour shift ranges for `time` (e.g., `"05:30-13:30"`), and full uppercase `LAST, FIRST` formatting for `name`.
-7.  **Ignore Non-Target Columns:** Ignore `SEQ`, `P TRADE?`, `STATUS`, `QUALIFICATIONS`, and `REMARKS` columns, as well as handwritten notes.
-
-## Multi-Photo & Multi-Batch Rules
-
-  - **Top/Bottom Cropping & Page Continuity:** Photos may be cropped at the top or bottom of a page. Assume uploaded photos are in sequential page order and stitch/connect split crew groups across consecutive images into a single unified crew entry in `crewGroups`.
-  - **Sequential Batches (Upload Limit Workaround):** When photos are uploaded across two or three separate turns right after one another due to an image upload limit, treat the new images as a continuation of the same roster and merge the newly extracted data into the prior JSON output, returning the combined valid JSON object.
-
-## Gotchas
-
-  - **Multi-page Continuity:** A crew group (such as `CLEAN_CR23`, `CLEAN_CR41`, `DETAILING`, `SECURITY`, or `TRUCK`) may span across the bottom of one photo and the top of the next photo. Combine all members belonging to the same crew under a single crew object in `crewGroups`.
-  - **Standalone `@LCSCA` Crews:** If an `@LCSCA` section appears without a preceding regular section on the page (such as `RLF@LCSCA`), still strip `@LCSCA` for the `crew` name (`"RLF"`) and mark its members with `"isLead": true`.</div>
+Rules:
+1. Minified Output: Return a single-line minified JSON object (no unnecessary spaces or line breaks) for fast generation and easy mobile copying.
+2. Prepared Date: Extract `preparedDate` from the header or footer (e.g., `Prepared on 12/04/2026 ...` -&gt; `"12/04/2026"`).
+3. Merge `@LCSCA` Leads: Merge any `@LCSCA` sub-section into its base crew group (e.g., `CLEAN_CR24@LCSCA` -&gt; `CLEAN_CR24`, `RLF@LCSCA` -&gt; `RLF`). Set `"isLead":true` ONLY for rows from an `@LCSCA` section, and `"isLead":false` for regular rows. If an `@LCSCA` section appears standalone, strip `@LCSCA` for the crew name and set `"isLead":true`.
+4. Normalize `RLF_CSCA`: Treat `RLF_CSCA` as crew `"RLF"` with `"isLead":false`.
+5. Keep Multiple Shifts: Keep multiple shift rows for the same employee as separate member entries (do not deduplicate).
+6. Preserve Exact Formatting: Keep leading zeros on `empId` strings (e.g., `"014949"`), exact 24-hour ranges for `time` (e.g., `"05:30-13:30"`), and uppercase `LAST, FIRST` for `name`.
+7. Ignore Other Columns: Ignore `SEQ`, `P TRADE?`, `STATUS`, `QUALIFICATIONS`, `REMARKS`, and any handwritten notes.
+8. Multi-Page Continuity (Same Turn): Photos in a single message are in sequential order. Stitch any crew group split across consecutive pages into one unified crew object.
+9. Multi-Batch Uploads (Across Turns): If I upload additional photos in follow-up messages due to upload limits, extract and output ONLY the newly uploaded photos in that turn as a standalone JSON object. Do NOT merge or re-output data from previous turns.</div>
         <button type="button" class="btn-copy" id="copyPromptBtn">Copy AI Prompt</button>
       </div>
 
@@ -648,7 +629,7 @@ Extract structured crew roster data from photos or scanned schedule pages and re
         <div class="msg-box" id="msgBox"></div>
       </div>
 
-      <div class="build-note">App Build: 2026-12-03 06:19 EST • Protected Shared</div>
+      <div class="build-note">App Build: 2026-12-04 05:18 EST • Protected Shared</div>
     </div>
   </div>
 </div>
@@ -658,7 +639,7 @@ Extract structured crew roster data from photos or scanned schedule pages and re
   const ACCESS_PASSWORD = "acroster";
   const AUTH_SESSION_KEY = "daily_crew_roster_unlocked_v1";
 
-  const FIREBASE_DB_URL = "https://roster-6e7bd-default-rtdb.firebaseio.com";
+  const FIREBASE_DB_URL = "[https://roster-6e7bd-default-rtdb.firebaseio.com](https://roster-6e7bd-default-rtdb.firebaseio.com)";
   const DB_NODE_PATH = "/daily_crew_roster_v1.json";
   const CACHE_KEY = "daily_crew_roster_v1_cache";
 
