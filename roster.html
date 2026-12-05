@@ -525,7 +525,8 @@ Rules:
   const AUTH_SESSION_KEY = "daily_crew_roster_unlocked_v1";
   const ID_TOKEN_KEY = "daily_crew_roster_anon_token_v1";
 
-  const FIREBASE_DB_URL = "https://" + "roster-6e7bd-default-rtdb.firebaseio.com";
+  const FIREBASE_DB_HOST = "roster-6e7bd-default-rtdb.firebaseio.com";
+  const FIREBASE_DB_URL = "https://" + FIREBASE_DB_HOST;
   const DB_NODE_PATH = "/daily_crew_roster_v1.json";
   const CACHE_KEY = "daily_crew_roster_v1_cache";
 
@@ -571,7 +572,8 @@ Rules:
     if (!FIREBASE_API_KEY) {
       return "";
     }
-    const url = "https://" + "[identitytoolkit.googleapis.com/v1/accounts:signUp?key=](https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=)" + encodeURIComponent(FIREBASE_API_KEY);
+    const authHost = "identitytoolkit.googleapis.com";
+    const url = "https://" + authHost + "/v1/accounts:signUp?key=" + encodeURIComponent(FIREBASE_API_KEY);
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
