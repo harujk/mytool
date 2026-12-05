@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="robots" content="noindex, nofollow, noarchive" />
-<title>Daily Crew Roster v5.5</title>
+<title>Daily Crew Roster v5.6</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -427,7 +427,7 @@
 
 <div class="gate-screen" id="gateScreen">
   <form class="gate-card" id="gateForm">
-    <h2>Roster Access <span class="ver-tag">v5.5</span></h2>
+    <h2>Roster Access <span class="ver-tag">v5.6</span></h2>
     <p>Enter password to view daily crew assignments.</p>
     <input type="password" class="gate-input" id="gatePasswordInput" placeholder="Password" autocomplete="current-password" required />
     <button type="submit" class="gate-btn">Unlock</button>
@@ -438,7 +438,7 @@
 <div class="app-shell hidden" id="appShell">
   <header>
     <div class="brand">
-      <h1>Daily Crew Roster <span class="ver-tag">v5.5</span></h1>
+      <h1>Daily Crew Roster <span class="ver-tag">v5.6</span></h1>
       <div class="meta" id="rosterMeta">Empty • Resets at 02:00</div>
     </div>
     <button type="button" class="btn-ghost" id="lockBtn">Lock</button>
@@ -473,7 +473,7 @@
   <div class="modal-backdrop" id="updateModal">
     <div class="modal-card">
       <div class="modal-top">
-        <h2>Roster Update <span class="ver-tag">v5.5</span></h2>
+        <h2>Roster Update <span class="ver-tag">v5.6</span></h2>
         <button class="btn-ghost" id="closeModalBtn">Close</button>
       </div>
 
@@ -513,14 +513,14 @@ Rules:
         <div class="msg-box" id="msgBox"></div>
       </div>
 
-      <div class="build-note">Version v5.5 • 2026-12-05 07:17 EST • Protected Shared</div>
+      <div class="build-note">Version v5.6 • 2026-12-05 07:20 EST • Protected Shared</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = "v5.5";
+  const APP_VERSION = "v5.6";
   const ACCESS_PASSWORD = "acroster";
   const AUTH_SESSION_KEY = "daily_crew_roster_unlocked_v1";
 
@@ -600,8 +600,17 @@ Rules:
 
   lockBtn.addEventListener("click", () => setUnlocked(false));
 
-  function getDbEndpoint() {
-    return FIREBASE_DB_URL.replace(/\/+$/, "") + DB_NODE_PATH;
+  function getBaseUrl() {
+    return FIREBASE_DB_URL.replace(/\/+$/, "");
+  }
+
+  function getReadEndpoint() {
+    return getBaseUrl() + DB_NODE_PATH;
+  }
+
+  function getWriteGetUrl(payload) {
+    const encoded = encodeURIComponent(JSON.stringify(payload));
+    return `${getBaseUrl()}/roster_live_v1.json?payload=${encoded}`;
   }
 
   function getRosterDayKey(dateObj) {
@@ -682,15 +691,14 @@ Rules:
     }
   }
 
-  async function saveToFirebase(payload) {
-    const res = await fetch(getDbEndpoint(), {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
+  async function saveViaGet(payload) {
+    const url = getWriteGetUrl(payload);
+    if (url.length > 7800) {
+      throw new Error("Roster data is slightly too large for a single GET URL. Try updating fewer crews at once.");
+    }
+    const res = await fetch(url, { method: "GET", cache: "no-store" });
     if (!res.ok) {
-      const errText = await res.text().catch(() => "");
-      throw new Error(`Firebase error (${res.status}): ${errText || "Write rejected"}`);
+      throw new Error(`Save failed (${res.status}) via GET`);
     }
   }
 
@@ -701,7 +709,7 @@ Rules:
       data: data
     };
     saveLocalCache(data, payload.updatedAtTs);
-    await saveToFirebase(payload);
+    await saveViaGet(payload);
   }
 
   async function clearSharedRoster() {
@@ -716,12 +724,12 @@ Rules:
         crewGroups: []
       }
     };
-    await saveToFirebase(payload);
+    await saveViaGet(payload);
   }
 
   async function syncLatestRoster() {
     try {
-      const res = await fetch(getDbEndpoint(), { cache: "no-store" });
+      const res = await fetch(getReadEndpoint(), { cache: "no-store" });
       if (!res.ok) throw new Error(`Read failed (${res.status})`);
       const remoteRaw = await res.json();
       const clean = sanitizePayloadForActiveDay(remoteRaw);
