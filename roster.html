@@ -629,7 +629,7 @@ Rules:
         <div class="msg-box" id="msgBox"></div>
       </div>
 
-      <div class="build-note">App Build: 2026-12-05 05:10 EST • Protected Shared</div>
+      <div class="build-note">App Build: 2026-12-05 05:54 EST • Protected Shared</div>
     </div>
   </div>
 </div>
@@ -828,7 +828,7 @@ Rules:
       body: JSON.stringify(payload)
     });
     if (!res.ok) {
-      throw new Error(`Firebase save failed (${res.status})`);
+      throw new Error(`Firebase save failed (${res.status}) - check Realtime Database URL & Rules`);
     }
   }
 
