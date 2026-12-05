@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="robots" content="noindex, nofollow, noarchive" />
-<title>Daily Crew Roster v6.1</title>
+<title>Daily Crew Roster v6.5</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -427,7 +427,7 @@
 
 <div class="gate-screen" id="gateScreen">
   <form class="gate-card" id="gateForm">
-    <h2>Roster Access <span class="ver-tag">v6.1</span></h2>
+    <h2>Roster Access <span class="ver-tag">v6.5</span></h2>
     <p>Enter password to view daily crew assignments.</p>
     <input type="password" class="gate-input" id="gatePasswordInput" placeholder="Password" autocomplete="current-password" required />
     <button type="submit" class="gate-btn">Unlock</button>
@@ -438,7 +438,7 @@
 <div class="app-shell hidden" id="appShell">
   <header>
     <div class="brand">
-      <h1>Daily Crew Roster <span class="ver-tag">v6.1</span></h1>
+      <h1>Daily Crew Roster <span class="ver-tag">v6.5</span></h1>
       <div class="meta" id="rosterMeta">Empty • Resets at 02:00</div>
     </div>
     <button type="button" class="btn-ghost" id="lockBtn">Lock</button>
@@ -473,7 +473,7 @@
   <div class="modal-backdrop" id="updateModal">
     <div class="modal-card">
       <div class="modal-top">
-        <h2>Roster Update <span class="ver-tag">v6.1</span></h2>
+        <h2>Roster Update <span class="ver-tag">v6.5</span></h2>
         <button class="btn-ghost" id="closeModalBtn">Close</button>
       </div>
 
@@ -513,20 +513,23 @@ Rules:
         <div class="msg-box" id="msgBox"></div>
       </div>
 
-      <div class="build-note">Version v6.1 • 2026-12-05 11:21 EST • Standard PUT Mode</div>
+      <div class="build-note">Version v6.5 • Anonymous Auth Mode</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = "v6.1";
+  const APP_VERSION = "v6.5";
   const ACCESS_PASSWORD = "acroster";
   const AUTH_SESSION_KEY = "daily_crew_roster_unlocked_v1";
+  const ID_TOKEN_KEY = "daily_crew_roster_anon_token_v1";
 
   const FIREBASE_DB_URL = "https://roster-6e7bd-default-rtdb.firebaseio.com";
   const DB_NODE_PATH = "/daily_crew_roster_v1.json";
   const CACHE_KEY = "daily_crew_roster_v1_cache";
+
+  const FIREBASE_API_KEY = "AIzaSyALdaHlNOnVNNVJ44-lpBSV8cX-rL54yJU";
 
   const RESET_HOUR = 2;
   const HOLD_RESET_MS = 1200;
@@ -564,17 +567,48 @@ Rules:
   const clearTextBtn = document.getElementById("clearTextBtn");
   const msgBox = document.getElementById("msgBox");
 
-  function setUnlocked(unlocked) {
+  async function signInAnonymously() {
+    if (!FIREBASE_API_KEY) {
+      return "";
+    }
+    const url = `[https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$](https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$){encodeURIComponent(FIREBASE_API_KEY)}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ returnSecureToken: true })
+    });
+    if (!res.ok) throw new Error("Anonymous sign-in failed");
+    const data = await res.json();
+    const token = String(data.idToken || "");
+    try { sessionStorage.setItem(ID_TOKEN_KEY, token); } catch (_) {}
+    return token;
+  }
+
+  async function getAnonToken(forceRefresh) {
+    if (!forceRefresh) {
+      try {
+        const cachedToken = sessionStorage.getItem(ID_TOKEN_KEY);
+        if (cachedToken) return cachedToken;
+      } catch (_) {}
+    }
+    return await signInAnonymously();
+  }
+
+  async function setUnlocked(unlocked) {
     if (unlocked) {
       try { sessionStorage.setItem(AUTH_SESSION_KEY, "1"); } catch (_) {}
       document.body.classList.remove("locked");
       gateScreen.classList.add("hidden");
       appShell.classList.remove("hidden");
       gateErr.classList.remove("show");
+      await getAnonToken(true).catch(() => {});
       startRosterSyncOnce();
       syncLatestRoster();
     } else {
-      try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
+      try {
+        sessionStorage.removeItem(AUTH_SESSION_KEY);
+        sessionStorage.removeItem(ID_TOKEN_KEY);
+      } catch (_) {}
       document.body.classList.add("locked");
       appShell.classList.add("hidden");
       gateScreen.classList.remove("hidden");
@@ -588,10 +622,10 @@ Rules:
     try { return sessionStorage.getItem(AUTH_SESSION_KEY) === "1"; } catch (_) { return false; }
   }
 
-  gateForm.addEventListener("submit", e => {
+  gateForm.addEventListener("submit", async e => {
     e.preventDefault();
     if (gatePasswordInput.value === ACCESS_PASSWORD) {
-      setUnlocked(true);
+      await setUnlocked(true);
     } else {
       gateErr.classList.add("show");
       gatePasswordInput.select();
@@ -600,8 +634,10 @@ Rules:
 
   lockBtn.addEventListener("click", () => setUnlocked(false));
 
-  function getDbEndpoint() {
-    return FIREBASE_DB_URL.replace(/\/+$/, "") + DB_NODE_PATH;
+  async function getDbEndpoint() {
+    const base = FIREBASE_DB_URL.replace(/\/+$/, "") + DB_NODE_PATH;
+    const token = await getAnonToken(false).catch(() => "");
+    return token ? `${base}?auth=${encodeURIComponent(token)}` : base;
   }
 
   function getRosterDayKey(dateObj) {
@@ -690,11 +726,21 @@ Rules:
     };
     saveLocalCache(data, payload.updatedAtTs);
 
-    const res = await fetch(getDbEndpoint(), {
+    let endpoint = await getDbEndpoint();
+    let res = await fetch(endpoint, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
+    if (res.status === 401) {
+      await getAnonToken(true);
+      endpoint = await getDbEndpoint();
+      res = await fetch(endpoint, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    }
     if (!res.ok) {
       throw new Error(`Firebase save failed (${res.status})`);
     }
@@ -713,11 +759,21 @@ Rules:
       }
     };
 
-    const res = await fetch(getDbEndpoint(), {
+    let endpoint = await getDbEndpoint();
+    let res = await fetch(endpoint, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
+    if (res.status === 401) {
+      await getAnonToken(true);
+      endpoint = await getDbEndpoint();
+      res = await fetch(endpoint, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    }
     if (!res.ok) {
       throw new Error(`Firebase reset failed (${res.status})`);
     }
@@ -725,7 +781,13 @@ Rules:
 
   async function syncLatestRoster() {
     try {
-      const res = await fetch(getDbEndpoint(), { cache: "no-store" });
+      let endpoint = await getDbEndpoint();
+      let res = await fetch(endpoint, { cache: "no-store" });
+      if (res.status === 401) {
+        await getAnonToken(true);
+        endpoint = await getDbEndpoint();
+        res = await fetch(endpoint, { cache: "no-store" });
+      }
       if (!res.ok) throw new Error(`Read failed (${res.status})`);
       const remoteRaw = await res.json();
       const clean = sanitizePayloadForActiveDay(remoteRaw);
@@ -1201,4 +1263,3 @@ Rules:
 </script>
 </body>
 </html>
-
