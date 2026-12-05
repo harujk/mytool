@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="robots" content="noindex, nofollow, noarchive" />
-<title>Daily Crew Roster v5.4</title>
+<title>Daily Crew Roster v5.5</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -37,11 +37,8 @@
     line-height: 1.4;
   }
 
-  body.locked {
-    overflow: hidden;
-  }
+  body.locked { overflow: hidden; }
 
-  /* Password Gate Screen */
   .gate-screen {
     position: fixed;
     inset: 0;
@@ -53,9 +50,7 @@
     padding: 20px;
   }
 
-  .gate-screen.hidden {
-    display: none;
-  }
+  .gate-screen.hidden { display: none; }
 
   .gate-card {
     width: 100%;
@@ -67,16 +62,8 @@
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
   }
 
-  .gate-card h2 {
-    margin: 0 0 6px 0;
-    font-size: 18px;
-  }
-
-  .gate-card p {
-    margin: 0 0 14px 0;
-    font-size: 12px;
-    color: var(--muted);
-  }
+  .gate-card h2 { margin: 0 0 6px 0; font-size: 18px; }
+  .gate-card p { margin: 0 0 14px 0; font-size: 12px; color: var(--muted); }
 
   .gate-input {
     width: 100%;
@@ -109,13 +96,8 @@
     color: var(--danger-text);
   }
 
-  .gate-err.show {
-    display: block;
-  }
-
-  .app-shell.hidden {
-    display: none;
-  }
+  .gate-err.show { display: block; }
+  .app-shell.hidden { display: none; }
 
   header {
     position: sticky;
@@ -164,7 +146,7 @@
     border-radius: 8px;
     cursor: pointer;
     font-weight: 600;
-    transition: opacity 0.15s ease, transform 0.1s ease, color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    transition: opacity 0.15s ease, transform 0.1s ease;
   }
 
   button:active { transform: scale(0.98); }
@@ -187,10 +169,7 @@
     text-align: center;
   }
 
-  .disclaimer-banner strong {
-    color: #fff;
-    text-decoration: underline;
-  }
+  .disclaimer-banner strong { color: #fff; text-decoration: underline; }
 
   .search-bar {
     position: sticky;
@@ -227,11 +206,7 @@
   }
 
   .search-panel.open { display: block; }
-
-  .search-row {
-    display: flex;
-    gap: 8px;
-  }
+  .search-row { display: flex; gap: 8px; }
 
   .search-input,
   .search-select {
@@ -244,17 +219,9 @@
     font-size: 14px;
   }
 
-  .search-hint {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 6px;
-  }
+  .search-hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
 
-  main {
-    padding: 12px;
-    max-width: 760px;
-    margin: 0 auto;
-  }
+  main { padding: 12px; max-width: 760px; margin: 0 auto; }
 
   .empty-state {
     text-align: center;
@@ -265,16 +232,8 @@
     margin-top: 12px;
   }
 
-  .empty-state h2 {
-    margin: 0 0 8px 0;
-    font-size: 17px;
-  }
-
-  .empty-state p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 13px;
-  }
+  .empty-state h2 { margin: 0 0 8px 0; font-size: 17px; }
+  .empty-state p { margin: 0; color: var(--muted); font-size: 13px; }
 
   .crew-card {
     background: var(--surface);
@@ -293,16 +252,8 @@
     align-items: center;
   }
 
-  .crew-title {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--accent);
-  }
-
-  .crew-count {
-    font-size: 11px;
-    color: var(--muted);
-  }
+  .crew-title { font-size: 14px; font-weight: 700; color: var(--accent); }
+  .crew-count { font-size: 11px; color: var(--muted); }
 
   .member-row {
     display: grid;
@@ -322,22 +273,9 @@
     padding-left: 9px;
   }
 
-  .time-col {
-    font-variant-numeric: tabular-nums;
-    font-size: 12px;
-    color: #cbd5e1;
-  }
-
-  .emp-col {
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-    color: #f8fafc;
-  }
-
-  .name-col {
-    font-weight: 600;
-    word-break: break-word;
-  }
+  .time-col { font-variant-numeric: tabular-nums; font-size: 12px; color: #cbd5e1; }
+  .emp-col { font-variant-numeric: tabular-nums; font-weight: 700; color: #f8fafc; }
+  .name-col { font-weight: 600; word-break: break-word; }
 
   .lead-badge {
     display: inline-block;
@@ -379,10 +317,7 @@
   }
 
   .btn-hidden-action:hover,
-  .btn-hidden-action:focus {
-    opacity: 1;
-    color: var(--muted);
-  }
+  .btn-hidden-action:focus { opacity: 1; color: var(--muted); }
 
   .btn-hidden-reset.holding {
     opacity: 1;
@@ -400,11 +335,7 @@
     overflow-y: auto;
   }
 
-  .modal-backdrop.open {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-  }
+  .modal-backdrop.open { display: flex; align-items: flex-start; justify-content: center; }
 
   .modal-card {
     background: var(--surface);
@@ -423,10 +354,7 @@
     margin-bottom: 12px;
   }
 
-  .modal-top h2 {
-    margin: 0;
-    font-size: 16px;
-  }
+  .modal-top h2 { margin: 0; font-size: 16px; }
 
   .section-box {
     background: rgba(15, 23, 42, 0.55);
@@ -436,19 +364,8 @@
     margin-bottom: 12px;
   }
 
-  .section-box h3 {
-    margin: 0 0 6px 0;
-    font-size: 13px;
-    color: var(--accent);
-  }
-
-  .steps {
-    margin: 0 0 10px 0;
-    padding-left: 18px;
-    font-size: 12px;
-    color: #cbd5e1;
-  }
-
+  .section-box h3 { margin: 0 0 6px 0; font-size: 13px; color: var(--accent); }
+  .steps { margin: 0 0 10px 0; padding-left: 18px; font-size: 12px; color: #cbd5e1; }
   .steps li { margin-bottom: 4px; }
 
   .prompt-box {
@@ -478,12 +395,7 @@
     resize: vertical;
   }
 
-  .btn-row {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 8px;
-    margin-top: 10px;
-  }
+  .btn-row { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-top: 10px; }
 
   .btn-copy {
     width: 100%;
@@ -494,25 +406,9 @@
     font-size: 12px;
   }
 
-  .btn-copy.copied {
-    background: #15803d;
-    border-color: #22c55e;
-    color: #fff;
-  }
-
-  .btn-apply {
-    background: var(--accent-btn);
-    color: #fff;
-    padding: 11px 12px;
-    font-size: 13px;
-  }
-
-  .btn-clear {
-    background: var(--surface-2);
-    color: var(--text);
-    padding: 11px 12px;
-    font-size: 13px;
-  }
+  .btn-copy.copied { background: #15803d; border-color: #22c55e; color: #fff; }
+  .btn-apply { background: var(--accent-btn); color: #fff; padding: 11px 12px; font-size: 13px; }
+  .btn-clear { background: var(--surface-2); color: var(--text); padding: 11px 12px; font-size: 13px; }
 
   .msg-box {
     display: none;
@@ -522,43 +418,18 @@
     font-size: 12px;
   }
 
-  .msg-box.err {
-    display: block;
-    background: var(--danger-bg);
-    border: 1px solid var(--danger-border);
-    color: var(--danger-text);
-  }
-
-  .msg-box.ok {
-    display: block;
-    background: var(--ok-bg);
-    border: 1px solid var(--ok-border);
-    color: var(--ok-text);
-  }
-
-  .build-note {
-    margin-top: 10px;
-    font-size: 10px;
-    color: #64748b;
-    text-align: right;
-  }
+  .msg-box.err { display: block; background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text); }
+  .msg-box.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); }
+  .build-note { margin-top: 10px; font-size: 10px; color: #64748b; text-align: right; }
 </style>
 </head>
 <body class="locked">
 
-<!-- Password Gate -->
 <div class="gate-screen" id="gateScreen">
   <form class="gate-card" id="gateForm">
-    <h2>Roster Access <span class="ver-tag">v5.4</span></h2>
+    <h2>Roster Access <span class="ver-tag">v5.5</span></h2>
     <p>Enter password to view daily crew assignments.</p>
-    <input
-      type="password"
-      class="gate-input"
-      id="gatePasswordInput"
-      placeholder="Password"
-      autocomplete="current-password"
-      required
-    />
+    <input type="password" class="gate-input" id="gatePasswordInput" placeholder="Password" autocomplete="current-password" required />
     <button type="submit" class="gate-btn">Unlock</button>
     <div class="gate-err" id="gateErr">Incorrect password.</div>
   </form>
@@ -567,7 +438,7 @@
 <div class="app-shell hidden" id="appShell">
   <header>
     <div class="brand">
-      <h1>Daily Crew Roster <span class="ver-tag">v5.4</span></h1>
+      <h1>Daily Crew Roster <span class="ver-tag">v5.5</span></h1>
       <div class="meta" id="rosterMeta">Empty • Resets at 02:00</div>
     </div>
     <button type="button" class="btn-ghost" id="lockBtn">Lock</button>
@@ -602,7 +473,7 @@
   <div class="modal-backdrop" id="updateModal">
     <div class="modal-card">
       <div class="modal-top">
-        <h2>Roster Update <span class="ver-tag">v5.4</span></h2>
+        <h2>Roster Update <span class="ver-tag">v5.5</span></h2>
         <button class="btn-ghost" id="closeModalBtn">Close</button>
       </div>
 
@@ -642,24 +513,24 @@ Rules:
         <div class="msg-box" id="msgBox"></div>
       </div>
 
-      <div class="build-note">Version v5.4 • 2026-12-05 07:05 EST • Protected Shared</div>
+      <div class="build-note">Version v5.5 • 2026-12-05 07:17 EST • Protected Shared</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = "v5.4";
+  const APP_VERSION = "v5.5";
   const ACCESS_PASSWORD = "acroster";
   const AUTH_SESSION_KEY = "daily_crew_roster_unlocked_v1";
 
   const FIREBASE_DB_URL = "[https://roster-6e7bd-default-rtdb.firebaseio.com](https://roster-6e7bd-default-rtdb.firebaseio.com)";
-  const DB_NODE_PATH = "/daily_crew_roster_v1.json";
-  const CACHE_KEY = "daily_crew_roster_v1_cache";
+  const DB_NODE_PATH = "/roster_live_v1.json";
+  const CACHE_KEY = "roster_live_v1_cache";
 
-  const RESET_HOUR = 2; // Reset everything only at 02:00 AM
-  const HOLD_RESET_MS = 1200; // Must hold for 1.2s before confirmation prompt
-  const APPEND_WINDOW_MS = 10 * 60 * 1000; // Within 10 min: append; over 10 min: replace affected crews
+  const RESET_HOUR = 2;
+  const HOLD_RESET_MS = 1200;
+  const APPEND_WINDOW_MS = 10 * 60 * 1000;
 
   let state = {
     roster: null,
@@ -714,17 +585,12 @@ Rules:
   }
 
   function isSessionUnlocked() {
-    try {
-      return sessionStorage.getItem(AUTH_SESSION_KEY) === "1";
-    } catch (_) {
-      return false;
-    }
+    try { return sessionStorage.getItem(AUTH_SESSION_KEY) === "1"; } catch (_) { return false; }
   }
 
   gateForm.addEventListener("submit", e => {
     e.preventDefault();
-    const entered = gatePasswordInput.value;
-    if (entered === ACCESS_PASSWORD) {
+    if (gatePasswordInput.value === ACCESS_PASSWORD) {
       setUnlocked(true);
     } else {
       gateErr.classList.add("show");
@@ -732,9 +598,7 @@ Rules:
     }
   });
 
-  lockBtn.addEventListener("click", () => {
-    setUnlocked(false);
-  });
+  lockBtn.addEventListener("click", () => setUnlocked(false));
 
   function getDbEndpoint() {
     return FIREBASE_DB_URL.replace(/\/+$/, "") + DB_NODE_PATH;
@@ -742,9 +606,7 @@ Rules:
 
   function getRosterDayKey(dateObj) {
     const shifted = new Date(dateObj || new Date());
-    if (shifted.getHours() < RESET_HOUR) {
-      shifted.setDate(shifted.getDate() - 1);
-    }
+    if (shifted.getHours() < RESET_HOUR) shifted.setDate(shifted.getDate() - 1);
     const y = shifted.getFullYear();
     const m = String(shifted.getMonth() + 1).padStart(2, "0");
     const d = String(shifted.getDate()).padStart(2, "0");
@@ -753,9 +615,7 @@ Rules:
 
   function formatRosterDayMMDDYYYY(dateObj) {
     const shifted = new Date(dateObj || new Date());
-    if (shifted.getHours() < RESET_HOUR) {
-      shifted.setDate(shifted.getDate() - 1);
-    }
+    if (shifted.getHours() < RESET_HOUR) shifted.setDate(shifted.getDate() - 1);
     const m = String(shifted.getMonth() + 1).padStart(2, "0");
     const d = String(shifted.getDate()).padStart(2, "0");
     const y = shifted.getFullYear();
@@ -770,8 +630,7 @@ Rules:
     let hours = now.getHours();
     const mins = String(now.getMinutes()).padStart(2, "0");
     const ampm = hours >= 12 ? "PM" : "AM";
-    hours = hours % 12;
-    if (hours === 0) hours = 12;
+    hours = hours % 12 || 12;
     const hh = String(hours).padStart(2, "0");
     return `${m}/${d}/${y} ${hh}:${mins} ${ampm}`;
   }
@@ -788,28 +647,23 @@ Rules:
     if (!dataObj || !Array.isArray(dataObj.crewGroups)) {
       return { roster: null, updatedAtTs: null, expired: false };
     }
-    if (!dataObj.updatedAt) {
-      dataObj.updatedAt = formatNowDateTime();
-    }
+    if (!dataObj.updatedAt) dataObj.updatedAt = formatNowDateTime();
     const updatedAtTs = typeof rawPayload.updatedAtTs === "number" ? rawPayload.updatedAtTs : null;
     return { roster: dataObj, updatedAtTs, expired: false };
   }
 
   function saveLocalCache(data, updatedAtTs) {
     try {
-      const payload = {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
         dateKey: getRosterDayKey(),
         updatedAtTs: updatedAtTs || null,
         data: data
-      };
-      localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+      }));
     } catch (_) {}
   }
 
   function clearLocalCache() {
-    try {
-      localStorage.removeItem(CACHE_KEY);
-    } catch (_) {}
+    try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
   }
 
   function loadLocalCache() {
@@ -828,17 +682,15 @@ Rules:
     }
   }
 
-  async function writeFirebasePutOverride(payload) {
+  async function saveToFirebase(payload) {
     const res = await fetch(getDbEndpoint(), {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-HTTP-Method-Override": "PUT"
-      },
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
     if (!res.ok) {
-      throw new Error(`Firebase write failed (${res.status}) via POST override`);
+      const errText = await res.text().catch(() => "");
+      throw new Error(`Firebase error (${res.status}): ${errText || "Write rejected"}`);
     }
   }
 
@@ -849,31 +701,28 @@ Rules:
       data: data
     };
     saveLocalCache(data, payload.updatedAtTs);
-    await writeFirebasePutOverride(payload);
+    await saveToFirebase(payload);
   }
 
   async function clearSharedRoster() {
     clearLocalCache();
     const nowTs = Date.now();
-    const emptyRoster = {
-      preparedDate: formatRosterDayMMDDYYYY(new Date(nowTs)),
-      updatedAt: formatNowDateTime(new Date(nowTs)),
-      crewGroups: []
-    };
     const payload = {
       dateKey: getRosterDayKey(new Date(nowTs)),
       updatedAtTs: nowTs,
-      data: emptyRoster
+      data: {
+        preparedDate: formatRosterDayMMDDYYYY(new Date(nowTs)),
+        updatedAt: formatNowDateTime(new Date(nowTs)),
+        crewGroups: []
+      }
     };
-    await writeFirebasePutOverride(payload);
+    await saveToFirebase(payload);
   }
 
   async function syncLatestRoster() {
     try {
       const res = await fetch(getDbEndpoint(), { cache: "no-store" });
-      if (!res.ok) {
-        throw new Error(`Firebase read failed (${res.status})`);
-      }
+      if (!res.ok) throw new Error(`Read failed (${res.status})`);
       const remoteRaw = await res.json();
       const clean = sanitizePayloadForActiveDay(remoteRaw);
       if (clean.expired) {
@@ -883,11 +732,8 @@ Rules:
       } else {
         state.roster = clean.roster;
         state.updatedAtTs = clean.updatedAtTs;
-        if (clean.roster) {
-          saveLocalCache(clean.roster, clean.updatedAtTs);
-        } else {
-          clearLocalCache();
-        }
+        if (clean.roster) saveLocalCache(clean.roster, clean.updatedAtTs);
+        else clearLocalCache();
       }
     } catch (_) {
       const cached = loadLocalCache();
@@ -911,9 +757,7 @@ Rules:
     return [...groups].sort((a, b) => {
       const aClean = /^CLEAN_CR(\d+)/i.exec(a.crew || "");
       const bClean = /^CLEAN_CR(\d+)/i.exec(b.crew || "");
-      if (aClean && bClean) {
-        return parseInt(aClean[1], 10) - parseInt(bClean[1], 10);
-      }
+      if (aClean && bClean) return parseInt(aClean[1], 10) - parseInt(bClean[1], 10);
       if (aClean) return -1;
       if (bClean) return 1;
       return String(a.crew || "").localeCompare(String(b.crew || ""));
@@ -1114,9 +958,7 @@ Rules:
           state.updatedAtTs = null;
           renderRoster();
           holdResetBtn.textContent = "reset done";
-          setTimeout(() => {
-            holdResetBtn.textContent = "reset";
-          }, 1200);
+          setTimeout(() => { holdResetBtn.textContent = "reset"; }, 1200);
         } catch (err) {
           window.alert(err.message || "Failed to reset shared roster.");
         }
@@ -1127,9 +969,7 @@ Rules:
   function cancelHoldReset() {
     clearTimeout(holdTimer);
     holdTimer = null;
-    if (!holdTriggered) {
-      resetHoldButtonVisual();
-    }
+    if (!holdTriggered) resetHoldButtonVisual();
   }
 
   holdResetBtn.addEventListener("pointerdown", startHoldReset);
@@ -1169,9 +1009,7 @@ Rules:
     updateModal.classList.add("open");
   });
 
-  closeModalBtn.addEventListener("click", () => {
-    updateModal.classList.remove("open");
-  });
+  closeModalBtn.addEventListener("click", () => updateModal.classList.remove("open"));
 
   copyPromptBtn.addEventListener("click", async () => {
     const text = promptText.textContent || "";
@@ -1187,11 +1025,8 @@ Rules:
       temp.select();
       const ok = document.execCommand("copy");
       document.body.removeChild(temp);
-      if (ok) {
-        triggerCopiedFeedback();
-      } else {
-        showMsg("err", "Could not copy automatically. Copy the prompt text manually.");
-      }
+      if (ok) triggerCopiedFeedback();
+      else showMsg("err", "Could not copy automatically. Copy the prompt text manually.");
     } catch (_) {
       showMsg("err", "Could not copy automatically. Copy the prompt text manually.");
     }
@@ -1233,12 +1068,7 @@ Rules:
 
         const existing = target.members.find(x => x.empId === empId && x.time === time);
         if (!existing) {
-          target.members.push({
-            time: time || "--:--",
-            empId,
-            name,
-            isLead
-          });
+          target.members.push({ time: time || "--:--", empId, name, isLead });
         } else if (isLead) {
           existing.isLead = true;
         }
@@ -1258,11 +1088,8 @@ Rules:
 
   function appendMemberUnique(list, candidate) {
     const existing = list.find(x => x.empId === candidate.empId && x.time === candidate.time);
-    if (!existing) {
-      list.push({ ...candidate });
-    } else if (candidate.isLead) {
-      existing.isLead = true;
-    }
+    if (!existing) list.push({ ...candidate });
+    else if (candidate.isLead) existing.isLead = true;
   }
 
   function mergeWithExistingRoster(existingRoster, lastUpdatedTs, nowTs, incomingPreparedDate, incomingGroups) {
@@ -1284,18 +1111,10 @@ Rules:
     for (const g of incomingGroups) {
       if (within10Min && mergedMap.has(g.crew)) {
         const combined = [...mergedMap.get(g.crew).members];
-        for (const m of g.members) {
-          appendMemberUnique(combined, m);
-        }
-        mergedMap.set(g.crew, {
-          crew: g.crew,
-          members: combined
-        });
+        for (const m of g.members) appendMemberUnique(combined, m);
+        mergedMap.set(g.crew, { crew: g.crew, members: combined });
       } else {
-        mergedMap.set(g.crew, {
-          crew: g.crew,
-          members: [...g.members]
-        });
+        mergedMap.set(g.crew, { crew: g.crew, members: [...g.members] });
       }
     }
 
@@ -1325,12 +1144,9 @@ Rules:
 
       const nowTs = Date.now();
       const latest = await syncLatestRoster();
-      const currentDayRoster = latest.roster;
-      const lastUpdatedTs = latest.updatedAtTs;
-
       const { mode, roster: merged } = mergeWithExistingRoster(
-        currentDayRoster,
-        lastUpdatedTs,
+        latest.roster,
+        latest.updatedAtTs,
         nowTs,
         preparedDate,
         incomingGroups
@@ -1363,24 +1179,17 @@ Rules:
     state.syncStarted = true;
 
     setInterval(() => {
-      if (isSessionUnlocked()) {
-        syncLatestRoster();
-      }
+      if (isSessionUnlocked()) syncLatestRoster();
     }, 30000);
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && isSessionUnlocked()) {
-        syncLatestRoster();
-      }
+      if (!document.hidden && isSessionUnlocked()) syncLatestRoster();
     });
   }
 
   function initApp() {
-    if (isSessionUnlocked()) {
-      setUnlocked(true);
-    } else {
-      setUnlocked(false);
-    }
+    if (isSessionUnlocked()) setUnlocked(true);
+    else setUnlocked(false);
   }
 
   initApp();
