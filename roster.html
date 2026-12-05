@@ -491,13 +491,13 @@ Target JSON format:
 Rules:
 1. Minified Output: Return a single-line minified JSON object (no unnecessary spaces or line breaks) for fast generation and easy mobile copying.
 2. Prepared Date: Extract `preparedDate` from the header or footer (e.g., `Prepared on 12/04/2026 ...` -&gt; `"12/04/2026"`).
-3. Merge `@LCSCA` Leads: Merge any `@LCSCA` sub-section into its base crew group (e.g., `CLEAN_CR24@LCSCA` -&gt; `CLEAN_CR24`, `RLF@LCSCA` -&gt; `RLF`). Set `"isLead":true` ONLY for rows from an `@LCSCA` section, and `"isLead":false` for regular rows. If an `@LCSCA` section appears standalone, strip `@LCSCA` for the crew name and set `"isLead":true`.
-4. Normalize `RLF_CSCA`: Treat `RLF_CSCA` as crew `"RLF"` with `"isLead":false`.
-5. Keep Multiple Shifts: Keep multiple shift rows for the same employee as separate member entries (do not deduplicate).
+3. Merge `@LCSCA` Leads: Merge any `@LCSCA` sub-section into its base crew group (e.g., `CLEAN_CR24@LCSCA` -&gt; `CLEAN_CR24`, `RLF@LCSCA` -&gt; `RLF`). Set `"isLead":true` ONLY for rows from an `@LCSCA` section, and `"isLead":false` for regular rows. If an `@LCSCA` section appears standalone without a regular section on the page, strip `@LCSCA` for the crew name and set `"isLead":true`.
+4. Normalize `RLF_CSCA`: Treat `RLF_CSCA` as crew `"RLF"` with `"isLead":false` unless explicitly in an `@LCSCA` section.
+5. Keep Multiple Shifts: Keep multiple shift rows for the same employee as separate member entries (do not deduplicate or merge them).
 6. Preserve Exact Formatting: Keep leading zeros on `empId` strings (e.g., `"014949"`), exact 24-hour ranges for `time` (e.g., `"05:30-13:30"`), and uppercase `LAST, FIRST` for `name`.
 7. Ignore Other Columns: Ignore `SEQ`, `P TRADE?`, `STATUS`, `QUALIFICATIONS`, `REMARKS`, and any handwritten notes.
-8. Multi-Page Continuity (Same Turn): Photos in a single message are in sequential order. Stitch any crew group split across consecutive pages into one unified crew object.
-9. Multi-Batch Uploads (Across Turns): If I upload additional photos in follow-up messages due to upload limits, extract and output ONLY the newly uploaded photos in that turn as a standalone JSON object. Do NOT merge or re-output data from previous turns.</div>
+8. Multi-Page Continuity (Same Turn): Photos in a single message are in sequential page order and may be cropped at the top or bottom. Stitch any crew group (such as `CLEAN_CR23`, `CLEAN_CR41`, `DETAILING`, `SECURITY`, or `TRUCK`) split across consecutive pages into one unified crew object.
+9. Multi-Batch Uploads (Across Turns): If you upload additional photos in follow-up messages due to upload limits, extract and output ONLY the newly uploaded photos in that turn as a standalone valid JSON object. Do NOT merge or re-output data from previous turns.</div>
         <button type="button" class="btn-copy" id="copyPromptBtn">Copy AI Prompt</button>
       </div>
 
