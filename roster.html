@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="robots" content="noindex, nofollow, noarchive" />
-<title>Daily Crew Roster v5.8</title>
+<title>Daily Crew Roster v5.9</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -427,7 +427,7 @@
 
 <div class="gate-screen" id="gateScreen">
   <form class="gate-card" id="gateForm">
-    <h2>Roster Access <span class="ver-tag">v5.8</span></h2>
+    <h2>Roster Access <span class="ver-tag">v5.9</span></h2>
     <p>Enter password to view daily crew assignments.</p>
     <input type="password" class="gate-input" id="gatePasswordInput" placeholder="Password" autocomplete="current-password" required />
     <button type="submit" class="gate-btn">Unlock</button>
@@ -438,7 +438,7 @@
 <div class="app-shell hidden" id="appShell">
   <header>
     <div class="brand">
-      <h1>Daily Crew Roster <span class="ver-tag">v5.8</span></h1>
+      <h1>Daily Crew Roster <span class="ver-tag">v5.9</span></h1>
       <div class="meta" id="rosterMeta">Empty • Resets at 02:00</div>
     </div>
     <button type="button" class="btn-ghost" id="lockBtn">Lock</button>
@@ -473,7 +473,7 @@
   <div class="modal-backdrop" id="updateModal">
     <div class="modal-card">
       <div class="modal-top">
-        <h2>Roster Update <span class="ver-tag">v5.8</span></h2>
+        <h2>Roster Update <span class="ver-tag">v5.9</span></h2>
         <button class="btn-ghost" id="closeModalBtn">Close</button>
       </div>
 
@@ -513,20 +513,20 @@ Rules:
         <div class="msg-box" id="msgBox"></div>
       </div>
 
-      <div class="build-note">Version v5.8 • 2026-12-05 07:24 EST • Protected Shared</div>
+      <div class="build-note">Version v5.9 • 2026-12-05 08:44 EST • Cellular POST Mode</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = "v5.8";
+  const APP_VERSION = "v5.9";
   const ACCESS_PASSWORD = "acroster";
   const AUTH_SESSION_KEY = "daily_crew_roster_unlocked_v1";
 
   const FIREBASE_DB_URL = "[https://roster-6e7bd-default-rtdb.firebaseio.com](https://roster-6e7bd-default-rtdb.firebaseio.com)";
-  const DB_NODE_PATH = "/roster_live_v1.json";
-  const CACHE_KEY = "roster_live_v1_cache";
+  const DB_NODE_PATH = "/roster_history_v1.json";
+  const CACHE_KEY = "roster_history_v1_cache";
 
   const RESET_HOUR = 2;
   const HOLD_RESET_MS = 1200;
@@ -635,21 +635,52 @@ Rules:
     return `${m}/${d}/${y} ${hh}:${mins} ${ampm}`;
   }
 
-  function sanitizePayloadForActiveDay(rawPayload) {
+  function sanitizeSingleEntry(rawEntry) {
     const activeDayKey = getRosterDayKey();
-    if (!rawPayload || typeof rawPayload !== "object") {
+    if (!rawEntry || typeof rawEntry !== "object") {
       return { roster: null, updatedAtTs: null, expired: false };
     }
-    if (rawPayload.dateKey && rawPayload.dateKey !== activeDayKey) {
+    if (rawEntry.dateKey && rawEntry.dateKey !== activeDayKey) {
       return { roster: null, updatedAtTs: null, expired: true };
     }
-    const dataObj = rawPayload.data || (Array.isArray(rawPayload.crewGroups) ? rawPayload : null);
+    const dataObj = rawEntry.data || (Array.isArray(rawEntry.crewGroups) ? rawEntry : null);
     if (!dataObj || !Array.isArray(dataObj.crewGroups)) {
       return { roster: null, updatedAtTs: null, expired: false };
     }
     if (!dataObj.updatedAt) dataObj.updatedAt = formatNowDateTime();
-    const updatedAtTs = typeof rawPayload.updatedAtTs === "number" ? rawPayload.updatedAtTs : null;
+    const updatedAtTs = typeof rawEntry.updatedAtTs === "number" ? rawEntry.updatedAtTs : 0;
     return { roster: dataObj, updatedAtTs, expired: false };
+  }
+
+  function pickLatestFromMap(remoteMap) {
+    if (!remoteMap || typeof remoteMap !== "object") {
+      return { roster: null, updatedAtTs: null, expired: false };
+    }
+    const activeDayKey = getRosterDayKey();
+    let bestTs = -1;
+    let bestRoster = null;
+    let foundExpired = false;
+
+    for (const val of Object.values(remoteMap)) {
+      if (!val || typeof val !== "object") continue;
+      if (val.dateKey && val.dateKey !== activeDayKey) {
+        foundExpired = true;
+        continue;
+      }
+      const clean = sanitizeSingleEntry(val);
+      if (clean.roster) {
+        const ts = typeof clean.updatedAtTs === "number" ? clean.updatedAtTs : 0;
+        if (ts >= bestTs) {
+          bestTs = ts;
+          bestRoster = clean.roster;
+        }
+      }
+    }
+
+    if (bestRoster) {
+      return { roster: bestRoster, updatedAtTs: bestTs > 0 ? bestTs : null, expired: false };
+    }
+    return { roster: null, updatedAtTs: null, expired: foundExpired };
   }
 
   function saveLocalCache(data, updatedAtTs) {
@@ -671,7 +702,7 @@ Rules:
       const raw = localStorage.getItem(CACHE_KEY);
       if (!raw) return { roster: null, updatedAtTs: null };
       const parsed = JSON.parse(raw);
-      const clean = sanitizePayloadForActiveDay(parsed);
+      const clean = sanitizeSingleEntry(parsed);
       if (clean.expired) {
         clearLocalCache();
         return { roster: null, updatedAtTs: null };
@@ -682,25 +713,26 @@ Rules:
     }
   }
 
-  async function saveToFirebase(payload) {
+  async function postSnapshot(payload) {
     const res = await fetch(getDbEndpoint(), {
-      method: "PUT",
+      method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
     if (!res.ok) {
-      throw new Error(`Firebase PUT blocked (${res.status}). Switch Wi-Fi/Cellular or check VPN/filter.`);
+      throw new Error(`Save failed (${res.status}) via POST on cellular`);
     }
   }
 
   async function writeSharedRoster(data, updatedAtTs) {
+    const ts = updatedAtTs || Date.now();
     const payload = {
-      dateKey: getRosterDayKey(),
-      updatedAtTs: updatedAtTs || Date.now(),
+      dateKey: getRosterDayKey(new Date(ts)),
+      updatedAtTs: ts,
       data: data
     };
-    saveLocalCache(data, payload.updatedAtTs);
-    await saveToFirebase(payload);
+    saveLocalCache(data, ts);
+    await postSnapshot(payload);
   }
 
   async function clearSharedRoster() {
@@ -715,7 +747,7 @@ Rules:
         crewGroups: []
       }
     };
-    await saveToFirebase(payload);
+    await postSnapshot(payload);
   }
 
   async function syncLatestRoster() {
@@ -723,16 +755,20 @@ Rules:
       const res = await fetch(getDbEndpoint(), { cache: "no-store" });
       if (!res.ok) throw new Error(`Read failed (${res.status})`);
       const remoteRaw = await res.json();
-      const clean = sanitizePayloadForActiveDay(remoteRaw);
-      if (clean.expired) {
+      const picked = pickLatestFromMap(remoteRaw);
+
+      if (picked.roster) {
+        state.roster = picked.roster;
+        state.updatedAtTs = picked.updatedAtTs;
+        saveLocalCache(picked.roster, picked.updatedAtTs);
+      } else if (picked.expired) {
         await clearSharedRoster();
         state.roster = null;
         state.updatedAtTs = null;
       } else {
-        state.roster = clean.roster;
-        state.updatedAtTs = clean.updatedAtTs;
-        if (clean.roster) saveLocalCache(clean.roster, clean.updatedAtTs);
-        else clearLocalCache();
+        state.roster = null;
+        state.updatedAtTs = null;
+        clearLocalCache();
       }
     } catch (_) {
       const cached = loadLocalCache();
