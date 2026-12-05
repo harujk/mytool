@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="robots" content="noindex, nofollow, noarchive" />
-<title>Daily Crew Roster v5.1</title>
+<title>Daily Crew Roster v5.2</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -549,7 +549,7 @@
 <!-- Password Gate -->
 <div class="gate-screen" id="gateScreen">
   <form class="gate-card" id="gateForm">
-    <h2>Roster Access <span class="ver-tag">v5.1</span></h2>
+    <h2>Roster Access <span class="ver-tag">v5.2</span></h2>
     <p>Enter password to view daily crew assignments.</p>
     <input
       type="password"
@@ -567,7 +567,7 @@
 <div class="app-shell hidden" id="appShell">
   <header>
     <div class="brand">
-      <h1>Daily Crew Roster <span class="ver-tag">v5.1</span></h1>
+      <h1>Daily Crew Roster <span class="ver-tag">v5.2</span></h1>
       <div class="meta" id="rosterMeta">Empty • Resets at 02:00</div>
     </div>
     <button type="button" class="btn-ghost" id="lockBtn">Lock</button>
@@ -602,7 +602,7 @@
   <div class="modal-backdrop" id="updateModal">
     <div class="modal-card">
       <div class="modal-top">
-        <h2>Roster Update <span class="ver-tag">v5.1</span></h2>
+        <h2>Roster Update <span class="ver-tag">v5.2</span></h2>
         <button class="btn-ghost" id="closeModalBtn">Close</button>
       </div>
 
@@ -642,14 +642,14 @@ Rules:
         <div class="msg-box" id="msgBox"></div>
       </div>
 
-      <div class="build-note">Version v5.1 • 2026-12-05 06:02 EST • Protected Shared</div>
+      <div class="build-note">Version v5.2 • 2026-12-05 06:08 EST • Protected Shared</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = "v5.1";
+  const APP_VERSION = "v5.2";
   const ACCESS_PASSWORD = "acroster";
   const AUTH_SESSION_KEY = "daily_crew_roster_unlocked_v1";
 
@@ -848,10 +848,22 @@ Rules:
 
   async function clearSharedRoster() {
     clearLocalCache();
+    const nowTs = Date.now();
+    const emptyRoster = {
+      preparedDate: formatRosterDayMMDDYYYY(new Date(nowTs)),
+      updatedAt: formatNowDateTime(new Date(nowTs)),
+      crewGroups: []
+    };
+    const payload = {
+      dateKey: getRosterDayKey(new Date(nowTs)),
+      updatedAtTs: nowTs,
+      data: emptyRoster
+    };
+
     const res = await fetch(getDbEndpoint(), {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: "null"
+      body: JSON.stringify(payload)
     });
     if (!res.ok) {
       throw new Error(`Firebase reset failed (${res.status})`);
