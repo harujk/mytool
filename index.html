@@ -256,6 +256,270 @@
       animation: none;
     }
   }
+
+  /* Quiet Footer & Contact Modal */
+  .quiet-footer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    max-width: 500px;
+    margin: 26px auto 4px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 224, 130, 0.12);
+    font-size: 13px;
+  }
+  .quiet-footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    background: transparent;
+    color: #94a3b8;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color 0.16s ease, background-color 0.16s ease;
+  }
+  .quiet-footer-link:hover {
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .quiet-footer-link.is-support {
+    color: #f5c542;
+  }
+  .quiet-footer-sep {
+    color: #475569;
+  }
+  .cm-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(4, 8, 20, 0.72);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: left;
+  }
+  .cm-backdrop.is-open { display: flex; }
+  .cm-card {
+    width: 100%;
+    max-width: 440px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #0d162c;
+    border: 1px solid rgba(255, 224, 130, 0.24);
+    border-radius: 16px;
+    padding: 18px;
+    color: #f8fafc;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  }
+  .cm-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .cm-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffe082;
+  }
+  .cm-close {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+    font-size: 18px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .cm-tabs {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    margin-bottom: 12px;
+  }
+  .cm-tabs.is-visible { display: grid; }
+  .cm-tab {
+    border: 0;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .cm-tab.is-active {
+    background: #1d2d50;
+    color: #ffe082;
+  }
+  .cm-sub {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: #94a3b8;
+    line-height: 1.45;
+  }
+  .cm-topics {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .cm-topic {
+    border: 1px solid rgba(255, 224, 130, 0.22);
+    background: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .cm-topic.is-active {
+    background: #f5c542;
+    border-color: #f5c542;
+    color: #0b1326;
+  }
+  .cm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 11px;
+  }
+  .cm-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+  .cm-input, .cm-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 10px;
+    background: #070d1d;
+    color: #f8fafc;
+    font-family: inherit;
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+  .cm-textarea { resize: vertical; min-height: 96px; }
+  .cm-input:focus, .cm-textarea:focus {
+    outline: 2px solid #f5c542;
+    outline-offset: 1px;
+  }
+  .cm-btn-primary {
+    width: 100%;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f5c542, #d49b22);
+    color: #0b1326;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px 16px;
+    cursor: pointer;
+  }
+  .cm-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .cm-error {
+    display: none;
+    margin-bottom: 10px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    color: #fecaca;
+    font-size: 12px;
+  }
+  .cm-error.is-visible { display: block; }
+  .cm-error a { color: #ffe082; font-weight: 700; }
+  .cm-auth-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .cm-link-btn {
+    border: 0;
+    background: transparent;
+    color: #cbd5e1;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+  .cm-link-btn:hover { color: #ffe082; }
+  .cm-success {
+    display: none;
+    text-align: center;
+    padding: 16px 6px 6px;
+  }
+  .cm-success.is-visible { display: block; }
+  .cm-inbox { display: none; }
+  .cm-inbox.is-visible { display: block; }
+  .cm-inbox-item {
+    background: #070d1d;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 10px;
+    padding: 11px 12px;
+    margin-bottom: 9px;
+    font-size: 13px;
+  }
+  .cm-inbox-item.is-unread { border-color: rgba(245, 197, 66, 0.55); }
+  .cm-inbox-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #94a3b8;
+    margin-bottom: 4px;
+  }
+  .cm-inbox-msg {
+    margin: 6px 0 8px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #e2e8f0;
+  }
+  .cm-inbox-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .cm-mini-btn {
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(255, 255, 255, 0.05);
+    color: #cbd5e1;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    cursor: pointer;
+  }
+  .cm-mini-btn.is-danger:hover { color: #fca5a5; border-color: rgba(248, 113, 113, 0.5); }
 </style>
 </head>
 <body>
@@ -830,6 +1094,404 @@ document.addEventListener('DOMContentLoaded', function() {
       start();
     }
   })();
+});
+</script>
+
+<!-- Quiet Footer: Contact & Buy Me a Coffee -->
+<footer class="quiet-footer">
+  <button type="button" class="quiet-footer-link" id="openContactBtn">✉️ Contact · Feedback</button>
+  <span class="quiet-footer-sep" aria-hidden="true">·</span>
+  <a href="https://buymeacoffee.com/harujk" target="_blank" rel="noopener noreferrer" class="quiet-footer-link is-support">☕ Buy me a coffee</a>
+</footer>
+
+<!-- Contact & Owner Inbox Modal -->
+<div class="cm-backdrop" id="contactBackdrop" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+  <div class="cm-card">
+    <div class="cm-head">
+      <h2 class="cm-title" id="cmTitle">Contact &amp; Feedback</h2>
+      <button type="button" class="cm-close" id="closeContactBtn" aria-label="Close">×</button>
+    </div>
+
+    <div class="cm-tabs" id="cmTabs">
+      <button type="button" class="cm-tab is-active" data-tab="form">Write</button>
+      <button type="button" class="cm-tab" data-tab="inbox" id="cmInboxTabBtn">Inbox</button>
+    </div>
+
+    <div id="cmFormPane">
+      <form id="cmForm">
+        <p class="cm-sub">Report an issue, request an update, or send a quick note to David.</p>
+        <div class="cm-topics" role="radiogroup" aria-label="Topic">
+          <button type="button" class="cm-topic is-active" data-topic="feedback">Feedback / Update</button>
+          <button type="button" class="cm-topic" data-topic="other">General</button>
+        </div>
+        <div class="cm-field">
+          <label class="cm-label-row" for="cmName"><span>Your name (optional)</span></label>
+          <input id="cmName" class="cm-input" type="text" maxlength="80" placeholder="Defaults to Google name" />
+        </div>
+        <div class="cm-field">
+          <label class="cm-label-row" for="cmMessage">
+            <span>Message</span>
+            <span id="cmCount">0/1500</span>
+          </label>
+          <textarea id="cmMessage" class="cm-textarea" maxlength="1500" required placeholder="Share feedback, a missing FIN, or any suggestion..."></textarea>
+        </div>
+        <div class="cm-error" id="cmError" role="alert"></div>
+        <button type="submit" class="cm-btn-primary" id="cmSubmitBtn">Sign in with Google &amp; Send</button>
+        <div class="cm-auth-bar">
+          <span id="cmAuthLabel">Sign in to verify and prevent spam</span>
+          <button type="button" class="cm-link-btn" id="cmAuthBtn">Sign in with Google</button>
+        </div>
+      </form>
+      <div class="cm-success" id="cmSuccess">
+        <p style="margin:0 0 6px;font-size:16px;font-weight:700;color:#ffe082;">Message sent — thank you!</p>
+        <p class="cm-sub" style="margin-bottom:14px;">David will review your message soon.</p>
+        <button type="button" class="cm-btn-primary" id="cmDoneBtn">Close</button>
+      </div>
+    </div>
+
+    <div class="cm-inbox" id="cmInboxPane">
+      <div id="cmInboxList"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC2pLwRI8XU6jw8oPbuqypN_BRoMttVTIk",
+  authDomain: "predictive-collective-34flp.firebaseapp.com",
+  projectId: "predictive-collective-34flp",
+  storageBucket: "predictive-collective-34flp.firebasestorage.app",
+  messagingSenderId: "604056986665",
+  appId: "1:604056986665:web:57a072fb6ac7fc7fb7e838"
+};
+const FIRESTORE_DB_ID = "mytool-db";
+const OWNER_EMAIL = "harujk@gmail.com";
+
+const backdrop = document.getElementById("contactBackdrop");
+const openBtn = document.getElementById("openContactBtn");
+const closeBtn = document.getElementById("closeContactBtn");
+const doneBtn = document.getElementById("cmDoneBtn");
+const form = document.getElementById("cmForm");
+const nameEl = document.getElementById("cmName");
+const msgEl = document.getElementById("cmMessage");
+const countEl = document.getElementById("cmCount");
+const errEl = document.getElementById("cmError");
+const submitBtn = document.getElementById("cmSubmitBtn");
+const authLabel = document.getElementById("cmAuthLabel");
+const authBtn = document.getElementById("cmAuthBtn");
+const successEl = document.getElementById("cmSuccess");
+const tabsEl = document.getElementById("cmTabs");
+const inboxTabBtn = document.getElementById("cmInboxTabBtn");
+const formPane = document.getElementById("cmFormPane");
+const inboxPane = document.getElementById("cmInboxPane");
+const inboxList = document.getElementById("cmInboxList");
+
+let selectedTopic = "feedback";
+let fbPromise = null;
+let currentUser = null;
+let inboxUnsub = null;
+
+function isOwner(u) {
+  return Boolean(u && u.emailVerified && (u.email || "").toLowerCase() === OWNER_EMAIL);
+}
+
+function showError(text, linkUrl) {
+  errEl.textContent = text;
+  if (linkUrl) {
+    const br = document.createElement("br");
+    const a = document.createElement("a");
+    a.href = linkUrl;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = "Open in Browser to Sign In";
+    errEl.appendChild(br);
+    errEl.appendChild(a);
+  }
+  errEl.classList.add("is-visible");
+}
+
+function clearError() {
+  errEl.textContent = "";
+  errEl.classList.remove("is-visible");
+}
+
+function logFirestoreError(err, operationType, path) {
+  const u = currentUser;
+  console.error("Firestore Error:", JSON.stringify({
+    error: err && err.message ? err.message : String(err),
+    operationType,
+    path,
+    authInfo: {
+      userId: u ? u.uid : null,
+      email: u ? u.email : null,
+      emailVerified: u ? u.emailVerified : null
+    }
+  }));
+}
+
+function setTab(tab) {
+  tabsEl.querySelectorAll(".cm-tab").forEach(b => b.classList.toggle("is-active", b.dataset.tab === tab));
+  formPane.style.display = tab === "form" ? "block" : "none";
+  inboxPane.classList.toggle("is-visible", tab === "inbox");
+}
+
+function updateAuthUI() {
+  if (currentUser) {
+    authLabel.textContent = currentUser.email || "";
+    authBtn.textContent = "Sign out";
+    submitBtn.textContent = "Send message";
+    if (!nameEl.value && currentUser.displayName) nameEl.value = currentUser.displayName;
+    tabsEl.classList.toggle("is-visible", isOwner(currentUser));
+    if (!isOwner(currentUser)) setTab("form");
+  } else {
+    authLabel.textContent = "Sign in to verify and prevent spam";
+    authBtn.textContent = "Sign in with Google";
+    submitBtn.textContent = "Sign in with Google & Send";
+    tabsEl.classList.remove("is-visible");
+    setTab("form");
+  }
+}
+
+async function ensureFirebase() {
+  if (fbPromise) return fbPromise;
+  fbPromise = (async () => {
+    const [appMod, authMod, fsMod] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js")
+    ]);
+    const app = appMod.initializeApp(FIREBASE_CONFIG);
+    const auth = authMod.getAuth(app);
+    const db = fsMod.getFirestore(app, FIRESTORE_DB_ID);
+
+    authMod.onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      updateAuthUI();
+      if (backdrop.classList.contains("is-open") && isOwner(user)) {
+        attachInbox(db, fsMod);
+      } else {
+        detachInbox();
+      }
+    });
+
+    return { auth, db, authMod, fsMod };
+  })();
+  return fbPromise;
+}
+
+function detachInbox() {
+  if (inboxUnsub) {
+    inboxUnsub();
+    inboxUnsub = null;
+  }
+}
+
+function attachInbox(db, fsMod) {
+  detachInbox();
+  if (!isOwner(currentUser)) return;
+  const q = fsMod.query(
+    fsMod.collection(db, "inquiries"),
+    fsMod.orderBy("createdAt", "desc"),
+    fsMod.limit(50)
+  );
+  inboxUnsub = fsMod.onSnapshot(q, (snap) => {
+    const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const unread = docs.filter(d => d.status === "new").length;
+    inboxTabBtn.textContent = unread > 0 ? `Inbox (${unread})` : "Inbox";
+
+    inboxList.textContent = "";
+    if (docs.length === 0) {
+      const p = document.createElement("p");
+      p.className = "cm-sub";
+      p.style.textAlign = "center";
+      p.textContent = "No messages yet.";
+      inboxList.appendChild(p);
+      return;
+    }
+
+    docs.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "cm-inbox-item" + (item.status === "new" ? " is-unread" : "");
+
+      const meta = document.createElement("div");
+      meta.className = "cm-inbox-meta";
+      const sender = document.createElement("span");
+      sender.textContent = `${item.senderName || "User"} · ${item.senderEmail || ""}`;
+      const dt = document.createElement("span");
+      dt.textContent = item.createdAt && item.createdAt.toDate
+        ? item.createdAt.toDate().toLocaleDateString("en-US", { month: "short", day: "numeric" })
+        : "";
+      meta.append(sender, dt);
+
+      const msg = document.createElement("div");
+      msg.className = "cm-inbox-msg";
+      msg.textContent = item.message || "";
+
+      const actions = document.createElement("div");
+      actions.className = "cm-inbox-actions";
+
+      if (item.status === "new") {
+        const readBtn = document.createElement("button");
+        readBtn.type = "button";
+        readBtn.className = "cm-mini-btn";
+        readBtn.textContent = "Mark read";
+        readBtn.addEventListener("click", async () => {
+          try {
+            await fsMod.updateDoc(fsMod.doc(db, "inquiries", item.id), { status: "read" });
+          } catch (e) { logFirestoreError(e, "update", `inquiries/${item.id}`); }
+        });
+        actions.appendChild(readBtn);
+      }
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "cm-mini-btn is-danger";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", async () => {
+        try {
+          await fsMod.deleteDoc(fsMod.doc(db, "inquiries", item.id));
+        } catch (e) { logFirestoreError(e, "delete", `inquiries/${item.id}`); }
+      });
+      actions.appendChild(delBtn);
+
+      card.append(meta, msg, actions);
+      inboxList.appendChild(card);
+    });
+  }, (err) => {
+    logFirestoreError(err, "list", "inquiries");
+  });
+}
+
+async function doGoogleSignIn() {
+  const standaloneUrl = new URL(window.location.href);
+  if (standaloneUrl.hostname === "127.0.0.1") {
+    standaloneUrl.hostname = "localhost";
+    window.location.replace(standaloneUrl.toString());
+    return null;
+  }
+  const { auth, authMod } = await ensureFirebase();
+  try {
+    const cred = await authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider());
+    return cred.user;
+  } catch (err) {
+    const code = err && err.code ? err.code : "";
+    const fallbackCodes = new Set([
+      "auth/popup-blocked",
+      "auth/popup-closed-by-user",
+      "auth/cancelled-popup-request",
+      "auth/unauthorized-domain"
+    ]);
+    if (window.self !== window.top || fallbackCodes.has(code)) {
+      showError("Sign-in popup could not open here.", standaloneUrl.toString());
+    } else {
+      showError("Could not sign in right now. Please try again.");
+    }
+    return null;
+  }
+}
+
+function openModal() {
+  clearError();
+  form.style.display = "block";
+  successEl.classList.remove("is-visible");
+  backdrop.classList.add("is-open");
+  if (!navigator.onLine) {
+    showError("Internet connection is required to send messages.");
+    return;
+  }
+  ensureFirebase().then(({ db, fsMod }) => {
+    updateAuthUI();
+    if (isOwner(currentUser)) attachInbox(db, fsMod);
+  }).catch(() => {
+    showError("Could not connect right now. Please try again.");
+  });
+}
+
+function closeModal() {
+  backdrop.classList.remove("is-open");
+  detachInbox();
+}
+
+openBtn.addEventListener("click", openModal);
+closeBtn.addEventListener("click", closeModal);
+doneBtn.addEventListener("click", closeModal);
+backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && backdrop.classList.contains("is-open")) closeModal(); });
+
+tabsEl.querySelectorAll(".cm-tab").forEach(btn => {
+  btn.addEventListener("click", () => setTab(btn.dataset.tab));
+});
+
+document.querySelectorAll(".cm-topic").forEach(btn => {
+  btn.addEventListener("click", () => {
+    selectedTopic = btn.dataset.topic;
+    document.querySelectorAll(".cm-topic").forEach(b => b.classList.toggle("is-active", b === btn));
+  });
+});
+
+msgEl.addEventListener("input", () => {
+  countEl.textContent = `${msgEl.value.length}/1500`;
+});
+
+authBtn.addEventListener("click", async () => {
+  clearError();
+  if (!navigator.onLine) {
+    showError("Internet connection is required.");
+    return;
+  }
+  const { auth, db, authMod, fsMod } = await ensureFirebase();
+  if (currentUser) {
+    await authMod.signOut(auth);
+  } else {
+    const u = await doGoogleSignIn();
+    if (u && isOwner(u)) {
+      attachInbox(db, fsMod);
+      setTab("inbox");
+    }
+  }
+});
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearError();
+  const text = msgEl.value.trim();
+  if (!text) return;
+  if (!navigator.onLine) {
+    showError("Internet connection is required to send messages.");
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Sending...";
+  try {
+    const { auth, db, fsMod } = await ensureFirebase();
+    let u = auth.currentUser;
+    if (!u) {
+      u = await doGoogleSignIn();
+      if (!u) return;
+    }
+    const cleanName = (nameEl.value.trim() || u.displayName || "User").slice(0, 80);
+    const cleanEmail = (u.email || "").slice(0, 160);
+    await fsMod.addDoc(fsMod.collection(db, "inquiries"), {
+      ownerId: u.uid,
+      senderName: cleanName,
+      senderEmail: cleanEmail,
+      topic: selectedTopic,
+      message: text.slice(0, 1500),
+      status: "new",
+      createdAt: fsMod.serverTimestamp()
+    });
+    msgEl.value = "";
+    countEl.textContent = "0/1500";
+    form.style.display = "none";
+    successEl.classList.add("is-visible");
+  } catch (err) {
+    logFirestoreError(err, "create", "inquiries");
+    showError("Could not send message right now. Please try again.");
+  } finally {
+    submitBtn.disabled = false;
+    updateAuthUI();
+  }
 });
 </script>
 
