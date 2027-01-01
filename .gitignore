@@ -1,0 +1,6 @@
+# Never commit raw GTO PDF booklets or temporary files
+*.pdf
+*.PDF
+__pycache__/
+*.py[cod]
+.DS_Store
